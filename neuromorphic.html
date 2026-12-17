@@ -533,8 +533,8 @@ function buildPeople() {
   const BN = []; { const r2 = rng(3); for (let k = 0; k < 60000 && BN.length < 230; k++) { const u = r2() * 2.1 - 1.05, v = r2() * 1.9 - 1.05; if (inB(u, v) && BN.every(p => Math.hypot(u - p[0], v - p[1]) > .08)) BN.push([u, v]); } for (let i = 0; i < 110; i++) { const t = i / 110 * 6.2832, rr = 1 + .035 * Math.sin(7 * t); BN.push([rr * Math.cos(t), .08 + .72 * rr * Math.sin(t)]); } }
   const gp = BN.map(([u, v]) => new THREE.Vector3(hax - bsA * u, hay + bsA * (v + .08), (r() - .5) * .08)), seg2 = [];
   for (let i = 0; i < gp.length; i++) { const o = gp.map((p, j) => [p.distanceTo(gp[i]), j]).sort((a, b) => a[0] - b[0]); for (let m = 1; m <= 3; m++) seg2.push(gp[i], gp[o[m][1]]); }
-  const gEdges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg2), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .45 })); g.add(gEdges);
-  const gNodes = new THREE.Points(new THREE.BufferGeometry().setFromPoints(gp), new THREE.PointsMaterial({ size: 3 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .4, color: 0x500000 })); gNodes.frustumCulled = false; g.add(gNodes);
+  const gEdges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg2), new THREE.LineBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: .95 })); g.add(gEdges);
+  const gNodes = new THREE.Points(new THREE.BufferGeometry().setFromPoints(gp), new THREE.PointsMaterial({ size: 5 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .4, color: 0xffb93c })); gNodes.frustumCulled = false; g.add(gNodes);
   // B: a brain of silicon (a regular 3D lattice of memristors), with the chip at its centre
   const LP = [];
   for (let u = -1.05; u <= 1.05; u += .115) for (let v = -1.05; v <= .85; v += .115) for (let w = -.75; w <= .75; w += .115) {
@@ -544,19 +544,19 @@ function buildPeople() {
     LP.push(p);
   }
   const lg = new THREE.BufferGeometry().setFromPoints(LP), lcol = new Float32Array(LP.length * 3); lg.setAttribute('color', new THREE.BufferAttribute(lcol, 3));
-  const lattice = new THREE.Points(lg, new THREE.PointsMaterial({ size: 3 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, vertexColors: true, toneMapped: false })); lattice.frustumCulled = false; g.add(lattice);
+  const lattice = new THREE.Points(lg, new THREE.PointsMaterial({ size: 4.5 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, vertexColors: true, toneMapped: false })); lattice.frustumCulled = false; g.add(lattice);
   const chipSlot = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .2), new THREE.MeshStandardMaterial({ color: 0x320f0a, metalness: .6, roughness: .4 })); chipSlot.position.set(hbx, hby, 0); g.add(chipSlot);
   const ground = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.2, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .2 }));
   const MA = new THREE.Vector3(hax + .13, hay + .17, 0), MB = new THREE.Vector3(hbx - .13, hby + .17, 0);      // 12/17 user: from head to head, not mouth to mouth
-  const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) + .2 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .8 })); g.add(say);
-  const arcs = [[.03, .21, .3, .5], [-.07, .2, .42, .34], [.2, .07, .09, .45]].map(([dx, dy, h, op]) => { const A = new THREE.Vector3(hax + dx, hay + dy, 0), B = new THREE.Vector3(hbx - dx, hby + dy, 0), at = s => new THREE.Vector3(lerp(A.x, B.x, s), lerp(A.y, B.y, s) + h * Math.sin(Math.PI * s), -.01);
-    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(49)].map((_, i) => at(i / 48))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: op })); g.add(l); return { at, l }; });
+  const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) + .2 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .9 })); g.add(say); for (const d of [-.006, .006]) { const c = say.clone(); c.position.y = d; g.add(c); }
+  const arcs = [[.03, .21, .3, .8], [-.07, .2, .42, .6], [.2, .07, .09, .7]].map(([dx, dy, h, op]) => { const A = new THREE.Vector3(hax + dx, hay + dy, 0), B = new THREE.Vector3(hbx - dx, hby + dy, 0), at = s => new THREE.Vector3(lerp(A.x, B.x, s), lerp(A.y, B.y, s) + h * Math.sin(Math.PI * s), -.01);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(49)].map((_, i) => at(i / 48))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: op })); g.add(l); for (const d of [-.006, .006]) { const c = l.clone(); c.position.y = d; g.add(c); } return { at, l }; });
   const bead = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(6)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); bead.frustumCulled = false; g.add(bead);
   bead.onBeforeRender = () => { const t = performance.now() / 1000, P = bead.geometry.attributes.position; arcs.forEach((a, i) => { for (let k = 0; k < 2; k++) { let s = (t * (.16 + .05 * i) + k * .5 + i * .23) % 1; if (i % 2) s = 1 - s; const p = a.at(s); P.setXYZ(i * 2 + k, p.x, p.y, 0); } }); P.needsUpdate = true; };
   const web = []; { const hall = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 5.4), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('img/talk_hall.webp'), transparent: true, depthWrite: false, toneMapped: false })); hall.position.set((hax + hbx) / 2 + .1, hay - .25, -.6); hall.renderOrder = -3; g.add(hall);
     web.push(hall.material, bead.material, ...arcs.map(a => a.l.material)); }
   const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 7 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); sp.frustumCulled = false; g.add(sp);
-  const LC = new THREE.Color(), LDIM = new THREE.Color(0x8a4a1c), LBR = new THREE.Color(0xffc65a), LINK = new THREE.Color(0xb9701f);
+  const LC = new THREE.Color(), LDIM = new THREE.Color(0x8a4a1c), LBR = new THREE.Color(0xffc65a), LINK = new THREE.Color(0xf0a830);
   return {
     g, view: { t: [(hax + hbx) / 2 + .1, hay - .62, 0], d: 5.6, az: 0, el: .03 }, anchor: [hbx, hby + .012, 0], r: .2 / 22,
     hide(h) { chipSlot.visible = !h; },
@@ -570,7 +570,7 @@ function buildPeople() {
       for (let i = 0; i < LP.length; i++) {
         const ph = LP[i].dot(dir) * 18 - tt * 2.2, b = Math.pow(Math.max(0, Math.sin(ph)), 6) + .25 * hash(i, Math.floor(tt * 4)) ** 4;
         LC.copy(LDIM).lerp(LBR, clamp(b)).multiplyScalar(1 + 1.6 * b);
-        LC.lerp(LINK.clone().lerp(new THREE.Color(0xc8821a), clamp(b)), wht);
+        LC.lerp(LINK.clone().lerp(new THREE.Color(0xfff2cc), clamp(b)), wht);
         lcol.set([LC.r, LC.g, LC.b], i * 3);
       }
       lg.attributes.color.needsUpdate = true;
