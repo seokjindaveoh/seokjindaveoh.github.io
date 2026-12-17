@@ -21,14 +21,6 @@ body[data-p=about] .story{display:block}
 .story{position:relative;height:100svh;background:var(--ground);color:var(--maroon)}
 .sky-stage{position:absolute;inset:0;overflow:hidden}
 .sky-stage canvas,.sky-stage .poster,.sky-stage .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px 28px;flex-wrap:wrap;padding:26px max(20px,3.4vw)}
-.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -40px;background:linear-gradient(var(--ground) 55%,transparent);opacity:var(--cover,0)}
-.top a{color:var(--maroon);text-decoration:none}
-.top>a{font:420 23px/1 "Source Serif 4",Georgia,serif}
-.top nav{margin-right:auto;margin-left:clamp(0px,3vw,48px);display:flex;flex-wrap:wrap;gap:8px 26px;font-size:15px}
-.top nav a{padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .2s var(--ease-out)}
-.top nav a[aria-current]{background-size:100% 1px}
-@media (hover:hover) and (pointer:fine){.top nav a:hover{background-size:100% 1px}}
 .sky-stage::after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:16svh;background:linear-gradient(transparent,var(--ground) 92%);opacity:0;transition:opacity .6s ease;pointer-events:none}
 .story[data-at="4"] .sky-stage::after{opacity:1}                                  /* the last scene runs into the page without an edge */
 .say{position:absolute;z-index:2;left:max(20px,3.4vw)}
@@ -44,10 +36,6 @@ body[data-p=about] .story{display:block}
 .still .scene{position:relative;height:100svh;overflow:hidden}
 .still .scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .still .s2,.still .s3,.still .s4,.still .s5{opacity:1;visibility:visible}
-.motion{display:none;margin-top:26px;align-items:center;gap:10px;font:500 16px/1 "Inter Tight",sans-serif;color:#fff;background:var(--maroon);border:0;border-radius:3px;padding:14px 20px;cursor:pointer;transition:transform .16s var(--ease-out)}
-.motion:active{transform:scale(.97)}
-.motion::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor}
-.still .motion{display:inline-flex}
 
 /* ---------- one ground for every page ---------- */
 :root{--bg:#f3e7e1;--ink:#500000;--text:#2a1716;--mute:#7a5650;--rule:rgba(80,0,0,.2);--line:#fff6ea;--gold:#8a5a10;
@@ -57,15 +45,19 @@ body[data-p=about] .story{display:block}
 .pub .au{color:var(--text)}
 .fbar button.on,.dl:hover{color:#fff}
 .pub .tg{opacity:1;color:var(--mute)}
-.bar{display:none}
-body[data-p=about] .bar{display:flex;gap:10px 48px;flex-wrap:wrap;align-items:baseline;position:sticky;z-index:5;top:0;padding:20px max(20px,3.4vw) 26px;background:linear-gradient(var(--ground) 62%,transparent)}
+/* one menu, fixed at the top of every page (12/17 user: keep it in view) */
+.bar{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;gap:10px 48px;flex-wrap:wrap;align-items:baseline;padding:22px max(20px,3.4vw) 30px}
+.bar::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--ground) 62%,transparent);transition:opacity .3s ease}
+.onfilm .bar::before{opacity:var(--cover,0);transition:none}
 .bar a{color:var(--maroon);text-decoration:none}
 .bar>a{font:420 23px/1 "Source Serif 4",Georgia,serif}
 .bar nav{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:15px}
 .bar nav a{padding:4px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .2s var(--ease-out)}
 .bar nav a[aria-current]{background-size:100% 1px}
 @media (hover:hover) and (pointer:fine){.bar nav a:hover{background-size:100% 1px}}
-body[data-p=about] aside{display:none}
+aside{display:none}
+main{padding-top:78px}
+body[data-p=about] main{padding-top:0}
 
 /* ---------- About under the film ---------- */
 .ab{max-width:1240px;margin:0 auto;padding:0 max(20px,3.4vw)}
@@ -74,7 +66,7 @@ body[data-p=about] aside{display:none}
 .ab p{margin:6px 0 0;line-height:1.6;text-wrap:pretty}
 .ab ol{list-style:none;margin:0;padding:0}
 .ab>section{padding-top:clamp(84px,12svh,136px)}
-.ab .me{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,480px);gap:clamp(28px,5vw,88px);align-items:center;padding-top:24px}
+.ab .me{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,480px);gap:clamp(28px,5vw,88px);align-items:center;padding-top:104px}
 .me h2{font-size:clamp(36px,4.5vw,68px);line-height:1.06;margin-bottom:26px}
 .me p{font-size:18px;line-height:1.65;max-width:56ch}
 .me b{font-weight:600;color:var(--maroon)}
@@ -139,8 +131,6 @@ body[data-p=about] aside{display:none}
 .foot .n{font-weight:400}
 
 @media (max-width:900px){
-  .top{padding:18px 20px;gap:8px 20px}
-  .top nav{margin-left:0;gap:4px 17px;font-size:14px}
   .s1{top:104px;bottom:auto;max-width:none;right:20px}
   .s1 h1{font-size:clamp(34px,10.4vw,60px)}
   .s1 p{font-size:16px;margin-top:14px}
@@ -151,7 +141,10 @@ body[data-p=about] aside{display:none}
   .say h2{font-size:clamp(30px,8.6vw,48px)}
   .say h2+p{font-size:16px;margin-top:12px}
   .s5 .btn{margin-top:18px}
-  body[data-p=about] .bar{padding:16px 20px 20px;gap:8px 20px;background:linear-gradient(var(--ground) 84%,transparent)}
+  .bar{padding:18px 20px 22px;gap:8px 20px}
+  .bar::before{background:linear-gradient(var(--ground) 84%,transparent)}
+  main{padding-top:92px}
+  .ab .me{padding-top:108px}
   .bar nav{gap:4px 17px;font-size:14px}
   .ab .me{grid-template-columns:1fr;gap:8px}
   .me figure{order:-1;width:min(330px,84vw);margin:0 auto}

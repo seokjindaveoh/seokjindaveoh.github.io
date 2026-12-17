@@ -237,8 +237,7 @@
   <div class="sky-stage">
     <picture class="poster"><source media="(max-aspect-ratio:4/5)" srcset="film/tall/rest/0.webp"><img src="film/wide/rest/0.webp" width="1280" height="720" alt="Oil painting of a weaver holding a thread strung with golden stars" fetchpriority="high"></picture>
     <canvas role="img" aria-label="A weaver's thread links stars into a neural network, then becomes a crossbar. A gold thread runs through it and sends signals down its columns. One golden bead turns out to be made of atoms and opens into a memristor"></canvas>
-    <div class="top"><a href="#about">Seokjin Oh</a><nav aria-label="Main"><a href="#about" aria-current=page>About</a><a href="#research">Research</a><a href="#pub">Publication</a><a href="#projects">Projects</a><a href="#photos">Photos</a></nav></div>
-    <div class="say s1"><h1>Hi, I'm Seokjin Oh.<br>I build hardware that <i>learns</i>, at the edge.</h1><p>Ph.D. student, Texas A&amp;M University</p><button class="motion" type="button">Play with motion</button></div>
+    <div class="say s1"><h1>Hi, I'm Seokjin Oh.<br>I build hardware that <i>learns</i>, at the edge.</h1><p>Ph.D. student, Texas A&amp;M University</p></div>
     <div class="say s2"><h2>A brain learns on about 20 watts.</h2><p>I want computers to learn that way, too.</p></div>
     <div class="say s3"><h2>My thread is the memristor.</h2><p>A resistor that remembers the signals that have passed through it.</p></div>
     <div class="say s4"><h2>Woven together, they compute.</h2><p>Signals cross the rows and add up down the columns, right where the memory is.</p></div>
@@ -412,7 +411,7 @@
 </footer>
 <script>
   const frame = document.querySelector('.nm-frame iframe');
-  const mark = k => document.querySelectorAll('aside nav a').forEach(a => a.classList.toggle('on', a.dataset.p === k));
+  const mark = k => document.querySelectorAll('.bar nav a').forEach(a => a.getAttribute('href') === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const show = () => {
     const p = (location.hash || '#about').slice(1), id = document.getElementById('page-' + p) ? p : 'about';
     document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'page-' + id));

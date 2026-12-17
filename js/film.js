@@ -13,8 +13,8 @@
   const LAST = LEGS.length, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
   const ease = u => { const r = .16, v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) ** 2 / (2 * r) : v * (u - r / 2); };   // soft start and stop, even speed between
   const pick = () => innerWidth / innerHeight < .8 ? 'tall' : 'wide', src = (k, i) => `film/${k}/a/${String(i).padStart(3, '0')}.avif`, fine = (k, s) => `film/${k}/rest/${s}.webp`;
-  const $ = s => document.querySelector(s), story = $('.story'), top = $('.top'), cv = story.querySelector('canvas'), g = cv.getContext('2d');
-  let kind = pick(), asked = false; try { asked = localStorage.motion === 'on'; } catch {}
+  const $ = s => document.querySelector(s), story = $('.story'), top = document.documentElement, cv = story.querySelector('canvas'), g = cv.getContext('2d');
+  let kind = pick();
   let start, n, im, todo, cap, busy, legs, rest, hi = [], bm, jobs = 0;                   // rest[i] = the frame scene i stops on
   const at = (k, f) => { const [s, c] = start[k]; return s + f * (c - 1); };
   function cut() {
@@ -26,9 +26,8 @@
   }
   let few = cut();
 
-  $('.motion').addEventListener('click', () => { try { localStorage.motion = 'on'; } catch {} scrollTo(0, 0); location.reload(); });
   let old = false; try { old = sessionStorage.still === '1'; } catch {}                    // a browser that cannot open the frames (AVIF) gets the still scenes
-  if (old || !asked && (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData)) {    // still scenes, one under the other
+  if (old) {    // still scenes, one under the other. The film itself always plays (12/17 user decision: no button to start it, whatever the system's animation setting)
     document.documentElement.classList.add('still'); const stage = story.querySelector('.sky-stage');
     stage.querySelectorAll('canvas,.poster,.steps,.next').forEach(e => e.remove());
     rest.forEach((i, k) => { const sc = document.createElement('div'), m = new Image, t = $('.s' + (k + 1)); sc.className = 'scene'; m.loading = 'lazy'; m.src = fine(kind, k); m.alt = ''; sc.append(m); t && sc.append(t); stage.append(sc); }); return;
@@ -139,13 +138,14 @@
   });
   dots.forEach((b, i) => b.addEventListener('click', () => { scrollTo(0, 0); jump(i); }));
   next.addEventListener('click', () => !playing() && stop === LAST ? scrollTo({ top: story.offsetHeight, behavior: 'smooth' }) : go(1));
-  addEventListener('scroll', () => { if (story.offsetHeight && scrollY >= story.offsetHeight && (playing() || stop !== LAST)) { leg = -1; stop = LAST; cur = rest[LAST]; load(true); mark(); } }, { passive: true });   // passed by: coming back up starts from the last scene
+  addEventListener('scroll', () => { if (story.offsetHeight && scrollY >= story.offsetHeight && (playing() || stop !== LAST)) { leg = -1; stop = LAST; cur = rest[LAST]; load(true); mark(); } over(); }, { passive: true });   // passed by: coming back up starts from the last scene
 
   const size = () => {
     const k = pick(); if (k !== kind) { const all = cap === Infinity; kind = k; hi = []; few = cut(); leg = -1; cur = rest[stop]; todo = [rest[stop], ...todo.filter(x => x !== rest[stop])]; if (story.offsetHeight) load(all); }
     const d = Math.min(2, devicePixelRatio || 1, 2560 / cv.clientWidth || 1), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (W && (W !== cv.width || H !== cv.height)) { cv.width = W; cv.height = H; } kick();
   };
-  const open = () => { if (story.offsetHeight && !cap && !im[0]) { load(false); sharpen(); } size(); };        // nothing is fetched while another page is open
+  const over = () => document.body.classList.toggle('onfilm', !!story.offsetHeight && scrollY < 8);      // over the film the menu has no ground of its own
+  const open = () => { over(); if (story.offsetHeight && !cap && !im[0]) { load(false); sharpen(); } size(); };        // nothing is fetched while another page is open
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; kick(); }).observe(story);
   document.addEventListener('visibilitychange', kick); addEventListener('resize', size); addEventListener('hashchange', () => setTimeout(open)); mark(); open();
 })();
