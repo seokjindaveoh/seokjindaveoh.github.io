@@ -547,8 +547,8 @@ function buildPeople() {
   const lattice = new THREE.Points(lg, new THREE.PointsMaterial({ size: 3 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, vertexColors: true, toneMapped: false })); lattice.frustumCulled = false; g.add(lattice);
   const chipSlot = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .2), new THREE.MeshStandardMaterial({ color: 0x320f0a, metalness: .6, roughness: .4 })); chipSlot.position.set(hbx, hby, 0); g.add(chipSlot);
   const ground = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.2, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .2 }));
-  const MA = new THREE.Vector3(hax + .31, hay - .312, 0), MB = new THREE.Vector3(hbx - .325, hby - .383, 0);
-  const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) - .07 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .8 })); g.add(say);
+  const MA = new THREE.Vector3(hax + .13, hay + .17, 0), MB = new THREE.Vector3(hbx - .13, hby + .17, 0);      // 12/17 user: from head to head, not mouth to mouth
+  const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) + .2 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .8 })); g.add(say);
   const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 7 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); sp.frustumCulled = false; g.add(sp);
   const LC = new THREE.Color(), LDIM = new THREE.Color(0xcfae98), LBR = new THREE.Color(0xc8821a), LINK = new THREE.Color(0xb9701f);
   return {
@@ -569,7 +569,7 @@ function buildPeople() {
       }
       lg.attributes.color.needsUpdate = true;
       const P = sp.geometry.attributes.position, dirn = Math.floor(tt * .25) % 2, from = dirn ? MB : MA, to = dirn ? MA : MB;
-      for (let i = 0; i <= 40; i++) { const s = i / 40, y = lerp(from.y, to.y, s) - .07 * Math.sin(Math.PI * s), wv = Math.max(0, Math.sin(6.2832 * (s * 2.2 - tt * .9))); P.setXYZ(i, lerp(from.x, to.x, s), wv > .72 ? y : -99, 0); }
+      for (let i = 0; i <= 40; i++) { const s = i / 40, y = lerp(from.y, to.y, s) + .2 * Math.sin(Math.PI * s), wv = Math.max(0, Math.sin(6.2832 * (s * 2.2 - tt * .9))); P.setXYZ(i, lerp(from.x, to.x, s), wv > .72 ? y : -99, 0); }
       P.needsUpdate = true; sp.material.opacity = wht * (end ? 1 : 1 - this.fadeA); say.material.opacity *= sp.material.opacity; figA.opacity *= 1 - this.fadeA; figB.opacity *= 1 - this.fadeB;
     },
   };
