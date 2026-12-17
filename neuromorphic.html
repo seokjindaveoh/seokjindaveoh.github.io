@@ -16,12 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta name="theme-color" content="#500000">
+<meta name="theme-color" content="#f3e7e1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* white paper for people and biology, dark for silicon; JS moves these tokens along the scroll */
-  :root{--bg:#ffffff;--text:#1d1d1d;--mute:#7a6f6f;--acc:#500000}
+  :root{--bg:#f3e7e1;--text:#2a1716;--mute:#7d5a55;--acc:#500000}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif}
   html,body{overflow:hidden}
@@ -39,14 +39,14 @@
   #credits b{font-weight:600}
   #crx{position:absolute;right:8px;top:4px;background:none;border:0;font-size:18px;color:var(--mute);cursor:pointer}
   .tr{right:84px;top:20px;text-align:right}
-  .tr b{display:block;font:500 42px/1 "Cormorant Garamond",serif;letter-spacing:0;text-transform:none;color:var(--text);margin-top:6px}
+  .tr b{display:block;font:300 42px/1 "Source Serif 4",serif;letter-spacing:0;text-transform:none;color:var(--acc);margin-top:6px}
   /* the field-of-view scale is the control: one long line along the story, shrinking to 10 nm at the middle and growing again below */
   #nav{position:absolute;right:30px;top:100px;bottom:46px;width:30px;touch-action:none;cursor:grab;z-index:3}
   #nav:active{cursor:grabbing}
   #nav::before{content:"";position:absolute;top:-12px;bottom:-12px;left:-6px;right:-10px}   /* a wider strip to grab than the thin line */
   canvas{touch-action:pan-y}   /* vertical swipes scroll the page, sideways swipes change chapter */
   #nav .rail{position:absolute;left:15px;top:0;bottom:0;width:1px;background:var(--mute)}
-  #nav .sc{position:absolute;right:26px;transform:translateY(-50%);font-size:11px;letter-spacing:.06em;color:var(--mute);white-space:nowrap;pointer-events:none}
+  #nav .sc{position:absolute;right:26px;transform:translateY(-50%);font-size:11px;letter-spacing:.06em;color:#5f3832;white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:rgba(243,231,225,.84)}
   #nav .tk{position:absolute;left:11px;width:9px;height:1px;background:var(--mute);pointer-events:none}
   #nav .st{position:absolute;left:15px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1px solid var(--mute);background:var(--bg);padding:0;cursor:pointer}
   #nav .st.on{border-color:var(--acc)}
@@ -55,9 +55,9 @@
   .tr{cursor:ns-resize;touch-action:none;user-select:none;z-index:3}
   .cap{position:absolute;left:28px;bottom:26px;max-width:600px}
   .cap .n{font:600 13px "Inter Tight";letter-spacing:.14em;color:var(--acc)}
-  .cap h2{font:500 46px/1.02 "Cormorant Garamond",serif;margin:6px 0 8px;color:var(--text)}
+  .cap h2{font:300 42px/1.08 "Source Serif 4",serif;margin:6px 0 8px;color:var(--acc)}
   .cap p{font-size:13px;line-height:1.5;color:var(--mute);margin:0}
-  .lab{position:absolute;transform:translate(-50%,-100%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap;pointer-events:none}
+  .lab{position:absolute;transform:translate(-50%,-100%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5f3832;white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:rgba(243,231,225,.84)}
   .lab i{display:block;width:1px;height:14px;margin:4px auto 0;background:currentColor;opacity:.6}
   /* phones (portrait): smaller type, the scale keeps to the right edge with only 1 m · 10 nm · 1 m, captions stay clear of it */
   @media (max-width: 640px) {
@@ -80,6 +80,8 @@
   }
   #navh .sw{display:none}
   @media (pointer: coarse) { #navh .sw{display:inline} }
+@font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4.woff2) format("woff2");font-weight:200 600}
+@font-face{font-family:"Inter Tight";src:url(fonts/InterTight.woff2) format("woff2");font-weight:300 700}
 </style>
 </head>
 <body>
@@ -88,7 +90,7 @@
   <div id="credits" hidden><button id="crx" aria-label="Close">×</button>
   <b>Credits</b>
   <p>Neuron shapes: NeuroMorpho.Org (RRID:SCR_002145), cells 142414 and 142354 (human cortex, layer 2/3, control group), from Warling A. et al. (2020), <i>J. Comp. Neurol.</i> 529(7):1308–1326, doi:10.1002/cne.25022. NeuroMorpho.Org: Tecuatl C., Ljungquist B., Ascoli G. A. (2024), <i>FASEB BioAdvances</i> 6(7):207–221, doi:10.1096/fba.2024-00048. Licensed CC BY 4.0.</p>
-  <p>Faces and figures: generated with Z-Image-Turbo and stippled. Rendering: three.js. Illustrative, not to scale.</p>
+  <p>Faces and figures: generated with Qwen-Image and Z-Image-Turbo. Rendering: three.js. Illustrative, not to scale.</p>
 </div>
   <div class="hud tr">Field of view<b id="fov"></b></div>
   <div id="nav" aria-label="Field of view: drag to zoom"><div class="rail"></div><div id="mk"></div></div>
@@ -132,22 +134,23 @@ const PXR = renderer.getPixelRatio(), UPX = { value: H * PXR / 2 };   // one sha
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 document.getElementById('stage').prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const DARK = new THREE.Color(0x05070b), WHITE = new THREE.Color(0xffffff);
-scene.background = WHITE.clone(); scene.fog = new THREE.FogExp2(0xffffff, 0);
+const DARK = new THREE.Color(0xf3e7e1), WHITE = new THREE.Color(0xf3e7e1);
+scene.background = WHITE.clone(); scene.fog = new THREE.FogExp2(0xf3e7e1, 0);
 const camera = new THREE.PerspectiveCamera(30, W / H, .001, 500);
-const hemi = new THREE.HemisphereLight(0x9fb4d9, 0x07080b, .32); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xe1b161, 0x220806, .32); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, .95); key.position.set(10, 18, 8); scene.add(key);
-const rim = new THREE.DirectionalLight(0x6f8fd8, .6); rim.position.set(-14, 6, -12); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xbe853c, .6); rim.position.set(-14, 6, -12); scene.add(rim);
 
 const M4 = new THREE.Matrix4(), QI = new THREE.Quaternion(), V = new THREE.Vector3(), S3 = new THREE.Vector3(), COL = new THREE.Color();
 const BOX = new THREE.BoxGeometry(1, 1, 1), SPH = new THREE.SphereGeometry(1, 14, 10), CYL = new THREE.CylinderGeometry(1, 1, 1, 10);
 function inst(geo, mat, n, parent) { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; parent.add(m); return m; }
 function put(m, i, x, y, z, sx, sy, sz) { M4.compose(V.set(x, y, z), QI, S3.set(sx, sy, sz)); m.setMatrixAt(i, M4); }
 const glow = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-const metal = () => new THREE.MeshStandardMaterial({ color: 0x6d7685, metalness: .85, roughness: .35 });
+const metal = () => new THREE.MeshStandardMaterial({ color: 0xa2682a, metalness: .85, roughness: .35 });
 const std = c => new THREE.MeshStandardMaterial({ color: c, metalness: .3, roughness: .65 });
 const dirty = (...ms) => ms.forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
-const CIN = new THREE.Color(0x7fb2ff), COUT = new THREE.Color(0xb79bff), CB0 = new THREE.Color(0x0b1322), CB1 = new THREE.Color(0x24467f), CFL = new THREE.Color(0xbcd6ff);
+const CIN = new THREE.Color(0xe08c12), COUT = new THREE.Color(0x8a1f1a), CB0 = new THREE.Color(0x5a2018), CB1 = new THREE.Color(0xb06a1c), CFL = new THREE.Color(0xf5a623);
+const sig = (c, k) => COL.setRGB(.87, .77, .69).lerp(c, clamp(k / 1.5));
 function polyAt(P, u) {
   let L = 0; const ls = [];
   for (let i = 1; i < P.length; i++) { const l = P[i].distanceTo(P[i - 1]); ls.push(l); L += l; }
@@ -183,7 +186,7 @@ function atomLayer(n, parent, glowing = false) {
   const pos = A(3), col = A(3), sz = A(1), al = A(1), rg = A(1);
   g.setAttribute('position', pos); g.setAttribute('aCol', col); g.setAttribute('aSize', sz); g.setAttribute('aAlpha', al); g.setAttribute('aRing', rg);
   const mat = new THREE.ShaderMaterial({ uniforms: { uPx: UPX, uOp: { value: 1 }, uAdd: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: glowing ? 1 : 0 } },
-    vertexShader: ATOM_VS, fragmentShader: ATOM_FS, transparent: glowing, depthWrite: !glowing, depthTest: !glowing, blending: glowing ? THREE.AdditiveBlending : THREE.NormalBlending });
+    vertexShader: ATOM_VS, fragmentShader: ATOM_FS, transparent: glowing, depthWrite: !glowing, depthTest: !glowing, blending: THREE.NormalBlending });
   const P = new THREE.Points(g, mat); P.frustumCulled = false; P.renderOrder = glowing ? 6 : 1; P.onBeforeRender = () => { mat.uniforms.uOp.value = mat.opacity; }; parent.add(P);
   let i = 0;
   return {
@@ -199,8 +202,8 @@ function atomLayer(n, parent, glowing = false) {
 // and the vacancies they leave behind line up into a conducting filament, bottom first.
 function buildMem() {
   const g = new THREE.Group(), R = rng(31), cut = (x, z) => x > 1e-6 && z > 1e-6;
-  const C_TE = new THREE.Color(0x767b88), C_BE = new THREE.Color(0x6a6e7a), C_HF = new THREE.Color(0x3e4c78), C_OX = new THREE.Color(0x7088b4);
-  const C_ION = new THREE.Color(0x6fe0d6), C_VAC = new THREE.Color(0xbcd6ff), C_RES = new THREE.Color(0x3f8f8c), C_EL = new THREE.Color(0x7fb2ff).multiplyScalar(1.5);
+  const C_TE = new THREE.Color(0xee9a22), C_BE = new THREE.Color(0xd98920), C_HF = new THREE.Color(0x7e1f1c), C_OX = new THREE.Color(0xe6cdb4);
+  const C_ION = new THREE.Color(0x8a1a14), C_VAC = new THREE.Color(0xf0a020), C_RES = new THREE.Color(0xa0522d), C_EL = new THREE.Color(0xe08408).multiplyScalar(1.5);
   // a block of lattice sites; vis = the site has a neighbour outside the block, so it can be seen
   function block(y0, y1, a, jit, f) {
     const nx = Math.round(1 / a), ny = Math.round((y1 - y0) / a), X = i => -.5 + i / nx, Y = j => y0 + (y1 - y0) * j / ny;
@@ -251,7 +254,7 @@ function buildXbar() {
   for (let i = 0; i < n; i++) { put(wl, i, 0, 0, X0 + i, 9, .12, .16); put(bl, i, X0 + i, .5, 0, .16, .12, 9); }
   const WG = []; { const r = rng(51); for (let k = 0; k < n * n; k++) WG.push(.12 + .88 * Math.pow(r(), 1.3)); }
   const cell = inst(BOX, glow(), n * n, g);
-  const dac = inst(BOX, std(0x2c3d63), n, g), adc = inst(BOX, std(0x3b2f62), n, g), ib = inst(BOX, glow(), n, g), ob = inst(BOX, glow(), n, g);
+  const dac = inst(BOX, std(0x572a14), n, g), adc = inst(BOX, std(0x522612), n, g), ib = inst(BOX, glow(), n, g), ob = inst(BOX, glow(), n, g);
   for (let i = 0; i < n; i++) { put(dac, i, -5.3, 0, X0 + i, .6, .3, .6); put(adc, i, X0 + i, .5, 5.3, .6, .3, .6); }
   const pin = inst(SPH, glow(), n * 2, g), pout = inst(SPH, glow(), n * 2, g);
   let hidden = false;
@@ -264,22 +267,22 @@ function buildXbar() {
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) sum[j] += v[i] * WG[i * n + j];
       const smax = Math.max(...sum);
       for (let i = 0; i < n; i++) {
-        put(ib, i, -5.3, .3 + .45 * v[i], X0 + i, .22 * vis, (.9 * v[i] + .01) * vis, .22 * vis); ib.setColorAt(i, COL.copy(CIN).multiplyScalar(.6 + 1.6 * v[i]));
+        put(ib, i, -5.3, .3 + .45 * v[i], X0 + i, .22 * vis, (.9 * v[i] + .01) * vis, .22 * vis); ib.setColorAt(i, sig(CIN, .6 + 1.6 * v[i]));
         for (let k = 0; k < 2; k++) {
           const u = frac(tt * .28 + i * .05 + k / 2), x = lerp(-5, 4.5, u);
-          put(pin, i * 2 + k, x, 0, X0 + i, .1 * vis, .1 * vis, .1 * vis); pin.setColorAt(i * 2 + k, COL.copy(CIN).multiplyScalar(.3 + 2.6 * v[i]));
+          put(pin, i * 2 + k, x, 0, X0 + i, .1 * vis, .1 * vis, .1 * vis); pin.setColorAt(i * 2 + k, sig(CIN, .3 + 2.6 * v[i]));
           for (let j = 0; j < n; j++) act[i * n + j] += v[i] * Math.exp(-(((x - (X0 + j)) / .45) ** 2));
         }
       }
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const k = i * n + j, a = clamp(act[k] * WG[k] * 1.4);
         put(cell, k, X0 + j, .25, X0 + i, ...(hidden && i === I0 && j === J0 ? [0, 0, 0] : [.3, .3, .3]));
-        cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
+        cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar(.25 + .75 * vis));
       }
       for (let j = 0; j < n; j++) {
         const s = sum[j] / smax;
-        put(ob, j, X0 + j, .65 + .5 * s, 5.3, .22 * vis, (s + .01) * vis, .22 * vis); ob.setColorAt(j, COL.copy(COUT).multiplyScalar(.5 + 1.8 * s));
-        for (let k = 0; k < 2; k++) { const u = frac(tt * .28 + j * .05 + k / 2 + .3); put(pout, j * 2 + k, X0 + j, .5, lerp(-4.5, 5.1, u), .1 * vis, .1 * vis, .1 * vis); pout.setColorAt(j * 2 + k, COL.copy(COUT).multiplyScalar(.25 + 2.6 * s * s)); }
+        put(ob, j, X0 + j, .65 + .5 * s, 5.3, .22 * vis, (s + .01) * vis, .22 * vis); ob.setColorAt(j, sig(COUT, .5 + 1.8 * s));
+        for (let k = 0; k < 2; k++) { const u = frac(tt * .28 + j * .05 + k / 2 + .3); put(pout, j * 2 + k, X0 + j, .5, lerp(-4.5, 5.1, u), .1 * vis, .1 * vis, .1 * vis); pout.setColorAt(j * 2 + k, sig(COUT, .25 + 2.6 * s * s)); }
       }
       dirty(cell, ib, ob, pin, pout);
     },
@@ -290,33 +293,33 @@ function buildXbar() {
 // one tile = an 8x8 crossbar + its own DACs (left), ADCs (front) and neuron/router block (corner); tiles talk over routing channels
 function buildChipTop() {
   const g = new THREE.Group(), n = 8, TP = .5, TC = [-9.75, -3.25, 3.25, 9.75], DS = 30, AT = 5;   // AT: the tile the single crossbar sits in
-  const die = new THREE.Mesh(new THREE.BoxGeometry(DS, 1.2, DS), new THREE.MeshStandardMaterial({ color: 0x252d3c, metalness: .5, roughness: .5 })); die.position.y = -.6; g.add(die);
+  const die = new THREE.Mesh(new THREE.BoxGeometry(DS, 1.2, DS), new THREE.MeshStandardMaterial({ color: 0x411a0e, metalness: .5, roughness: .5 })); die.position.y = -.6; g.add(die);
   const tiles = []; for (const tz of TC) for (const tx of TC) tiles.push([tx, tz]);
   const kind = (x, z) => {
     for (const [tx, tz] of tiles) {
-      if (x > tx - 3.1 && x < tx - 2.3 && Math.abs(z - tz) < 2.3) return 0x2c3d63;                 // DACs
-      if (z > tz + 2.3 && z < tz + 3.1 && Math.abs(x - tx) < 2.3) return 0x3b2f62;                 // ADCs
-      if (x > tx + 2.3 && x < tx + 3.1 && z > tz + 2.3 && z < tz + 3.1) return 0x4c1d26;            // neurons + router
+      if (x > tx - 3.1 && x < tx - 2.3 && Math.abs(z - tz) < 2.3) return 0x572a14;                 // DACs
+      if (z > tz + 2.3 && z < tz + 3.1 && Math.abs(x - tx) < 2.3) return 0x522612;                 // ADCs
+      if (x > tx + 2.3 && x < tx + 3.1 && z > tz + 2.3 && z < tz + 3.1) return 0x7a3a1a;            // neurons + router
     }
     return 0;
   };
   const NCM = 9800, cm = inst(BOX, new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .35, roughness: .7 }), NCM, g);
-  { const r = rng(7); let c = 0; for (let z = -14.8; z < 14.9 && c < NCM; z += .3) { let x = -14.9; while (x < 14.7 && c < NCM) { const w = .1 + r() * .45, kc = kind(x + w / 2, z), h = kc ? .06 + r() * .2 : .03 + r() * .08; put(cm, c, x + w / 2, h / 2, z, w, h, .22); cm.setColorAt(c, COL.set(kc || 0x2a3242).multiplyScalar(.8 + r() * .45)); c++; x += w + .05; } } cm.count = c; }
+  { const r = rng(7); let c = 0; for (let z = -14.8; z < 14.9 && c < NCM; z += .3) { let x = -14.9; while (x < 14.7 && c < NCM) { const w = .1 + r() * .45, kc = kind(x + w / 2, z), h = kc ? .06 + r() * .2 : .03 + r() * .08; put(cm, c, x + w / 2, h / 2, z, w, h, .22); cm.setColorAt(c, COL.set(kc || 0x481f10).multiplyScalar(.8 + r() * .45)); c++; x += w + .05; } } cm.count = c; }
   // tile outlines on the CMOS surface
   const fr = [];
   for (const [tx, tz] of tiles) { const a = 3.2, y = .32; fr.push(new THREE.Vector3(tx - a, y, tz - a), new THREE.Vector3(tx + a, y, tz - a), new THREE.Vector3(tx + a, y, tz - a), new THREE.Vector3(tx + a, y, tz + a), new THREE.Vector3(tx + a, y, tz + a), new THREE.Vector3(tx - a, y, tz + a), new THREE.Vector3(tx - a, y, tz + a), new THREE.Vector3(tx - a, y, tz - a)); }
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr), new THREE.LineBasicMaterial({ color: 0x4a6aa8, transparent: true, opacity: .55 })));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(fr), new THREE.LineBasicMaterial({ color: 0x915824, transparent: true, opacity: .55 })));
   // routing channels between tiles, routers at the crossings
   const CH = [-6.5, 0, 6.5], chl = [];
   for (const c of CH) { chl.push(new THREE.Vector3(-13.5, .14, c), new THREE.Vector3(13.5, .14, c), new THREE.Vector3(c, .14, -13.5), new THREE.Vector3(c, .14, 13.5)); }
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(chl), new THREE.LineBasicMaterial({ color: 0x2f6f7a, transparent: true, opacity: .7 })));
-  const rt = inst(BOX, std(0x4c1d26), 9, g); { let i = 0; for (const a of CH) for (const b of CH) put(rt, i++, a, .2, b, .7, .4, .7); }
-  const NPK = 36, pk = inst(SPH, glow(), NPK, g), CPK = new THREE.Color(0x8fe3ee);
-  const diel = new THREE.Mesh(new THREE.BoxGeometry(26.5, 1.9, 26.5), new THREE.MeshStandardMaterial({ color: 0x6f8fd8, transparent: true, opacity: .05, depthWrite: false })); diel.position.y = .95; g.add(diel);
-  { const e = new THREE.LineSegments(new THREE.EdgesGeometry(diel.geometry), new THREE.LineBasicMaterial({ color: 0x8fb0f0, transparent: true, opacity: .45 })); e.position.copy(diel.position); g.add(e); }   // the crossbar layer stacked over the CMOS
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(chl), new THREE.LineBasicMaterial({ color: 0x834d20, transparent: true, opacity: .7 })));
+  const rt = inst(BOX, std(0x7a3a1a), 9, g); { let i = 0; for (const a of CH) for (const b of CH) put(rt, i++, a, .2, b, .7, .4, .7); }
+  const NPK = 36, pk = inst(SPH, glow(), NPK, g), CPK = new THREE.Color(0xefcc8f);
+  const diel = new THREE.Mesh(new THREE.BoxGeometry(26.5, 1.9, 26.5), new THREE.MeshStandardMaterial({ color: 0xbe853c, transparent: true, opacity: .05, depthWrite: false })); diel.position.y = .95; g.add(diel);
+  { const e = new THREE.LineSegments(new THREE.EdgesGeometry(diel.geometry), new THREE.LineBasicMaterial({ color: 0xddab5d, transparent: true, opacity: .45 })); e.position.copy(diel.position); g.add(e); }   // the crossbar layer stacked over the CMOS
   const m = metal(), NT = tiles.length;
   const wl = inst(BOX, m, NT * n, g), bl = inst(BOX, m, NT * n, g), cell = inst(BOX, glow(), NT * n * n, g);
-  const via = inst(CYL, new THREE.MeshStandardMaterial({ color: 0x4f5866, metalness: .85, roughness: .4 }), NT * n * 2, g);
+  const via = inst(CYL, new THREE.MeshStandardMaterial({ color: 0x7b461e, metalness: .85, roughness: .4 }), NT * n * 2, g);
   const pin = inst(SPH, glow(), NT * n, g), pout = inst(SPH, glow(), NT * n, g);
   const WG = []; { const r = rng(61); for (let k = 0; k < NT * n * n; k++) WG.push(.12 + .88 * Math.pow(r(), 1.3)); }
   const UP = [], DN = [];
@@ -340,7 +343,7 @@ function buildChipTop() {
         for (let i = 0; i < n; i++) {
           put(wl, t * n + i, tx, 2.0, tz - 1.75 + i * TP, 4.5 * sc, .06 * sc, .08 * sc); put(bl, t * n + i, tx - 1.75 + i * TP, 2.25, tz, .08 * sc, .06 * sc, 4.5 * sc);
           const u = frac(tt * .2 + i * .045 + t * .11), p = polyAt(UP[t * n + i], u);
-          put(pin, t * n + i, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pin.setColorAt(t * n + i, COL.copy(CIN).multiplyScalar(.3 + 2.4 * v[i]));
+          put(pin, t * n + i, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pin.setColorAt(t * n + i, sig(CIN, .3 + 2.4 * v[i]));
           if (p.y > 1.9) for (let j = 0; j < n; j++) act[i * n + j] += v[i] * Math.exp(-(((p.x - (tx - 1.75 + j * TP)) / .3) ** 2));
           for (let j = 0; j < n; j++) sum[j] += v[i] * WG[(t * n + i) * n + j];
         }
@@ -348,9 +351,9 @@ function buildChipTop() {
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
           const k = (t * n + i) * n + j, a = clamp(act[i * n + j] * WG[k] * 1.4);
           put(cell, k, tx - 1.75 + j * TP, 2.125, tz - 1.75 + i * TP, .15 * sc, .15 * sc, .15 * sc);
-          cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
+          cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar(.25 + .75 * vis));
         }
-        for (let j = 0; j < n; j++) { const u = frac(tt * .2 + j * .05 + t * .13 + .3), p = polyAt(DN[t * n + j], u), s = sum[j] / smax; put(pout, t * n + j, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pout.setColorAt(t * n + j, COL.copy(COUT).multiplyScalar(.25 + 2.4 * s * s)); }
+        for (let j = 0; j < n; j++) { const u = frac(tt * .2 + j * .05 + t * .13 + .3), p = polyAt(DN[t * n + j], u), s = sum[j] / smax; put(pout, t * n + j, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pout.setColorAt(t * n + j, sig(COUT, .25 + 2.4 * s * s)); }
       });
       // spike packets hopping between tiles along the channels
       for (let k = 0; k < NPK; k++) {
@@ -369,9 +372,9 @@ function buildChipTop() {
 let PKG_ENV = null;
 function pkgEnv() {
   if (PKG_ENV) return PKG_ENV;
-  const es = new THREE.Scene(); es.background = new THREE.Color(0x04060a);
+  const es = new THREE.Scene(); es.background = new THREE.Color(0x210706);
   const panel = (c, p, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); es.add(m); };
-  panel(0xb8c8e8, [0, 12, 0], 12, 12); panel(0x5f7fc0, [-12, 5, 8], 10, 5); panel(0x8fa8d8, [12, 6, -6], 5, 12); panel(0x2a3a5a, [0, 3, -14], 20, 4);
+  panel(0xedc787, [0, 12, 0], 12, 12); panel(0xac712d, [-12, 5, 8], 10, 5); panel(0xd6a355, [12, 6, -6], 5, 12); panel(0x522613, [0, 3, -14], 20, 4);
   const pm = new THREE.PMREMGenerator(renderer); PKG_ENV = pm.fromScene(es, .03).texture; pm.dispose(); return PKG_ENV;
 }
 function pkgTex(w, h, draw, rep) {
@@ -385,22 +388,22 @@ const cLine = (x, a, b, c, d, st, lw = 1) => { x.strokeStyle = st; x.lineWidth =
 function dieShot(glow) {
   return pkgTex(1024, 1024, (x, W) => {
     const S = W / 30, P = v => (v + 15) * S, r = rng(glow ? 92 : 91), TC = [-9.75, -3.25, 3.25, 9.75];
-    x.fillStyle = glow ? '#000' : '#0c111c'; x.fillRect(0, 0, W, W);
+    x.fillStyle = glow ? '#000' : '#270907'; x.fillRect(0, 0, W, W);
     if (!glow) {
-      for (let i = 0; i < 14000; i++) { const v = 70 + r() * 70; x.fillStyle = `rgba(${v * .8 | 0},${v * .9 | 0},${v * 1.25 | 0},${.05 + r() * .12})`; x.fillRect(r() * W, r() * W, 2 + r() * 9, 1 + r() * 2.5); }   // standard cells
-      for (let i = 0; i < 60; i++) { const t = 18 + i * (W - 36) / 59; x.fillStyle = '#3b4659'; for (const [a, b] of [[t - 4, 6], [t - 4, W - 14], [6, t - 4], [W - 14, t - 4]]) x.fillRect(a, b, 8, 8); }   // IO pads
+      for (let i = 0; i < 14000; i++) { const v = 70 + r() * 70; x.fillStyle = `rgba(${v * 1.25 | 0},${v * .8 | 0},${v * .42 | 0},${.05 + r() * .12})`; x.fillRect(r() * W, r() * W, 2 + r() * 9, 1 + r() * 2.5); }   // standard cells
+      for (let i = 0; i < 60; i++) { const t = 18 + i * (W - 36) / 59; x.fillStyle = '#633217'; for (const [a, b] of [[t - 4, 6], [t - 4, W - 14], [6, t - 4], [W - 14, t - 4]]) x.fillRect(a, b, 8, 8); }   // IO pads
     }
-    for (const c of [-6.5, 0, 6.5]) for (let k = -5; k <= 5; k++) { const o = k * 2.4, st = glow ? 'rgba(90,200,220,.35)' : 'rgba(60,140,160,.6)'; cLine(x, P(c) + o, P(-13.6), P(c) + o, P(13.6), st); cLine(x, P(-13.6), P(c) + o, P(13.6), P(c) + o, st); }   // routing channels
+    for (const c of [-6.5, 0, 6.5]) for (let k = -5; k <= 5; k++) { const o = k * 2.4, st = glow ? 'rgba(217,167,89,.35)' : 'rgba(164,105,42,.6)'; cLine(x, P(c) + o, P(-13.6), P(c) + o, P(13.6), st); cLine(x, P(-13.6), P(c) + o, P(13.6), P(c) + o, st); }   // routing channels
     for (const tz of TC) for (const tx of TC) {
-      if (!glow) { x.strokeStyle = 'rgba(110,140,200,.6)'; x.lineWidth = 1.5; x.strokeRect(P(tx - 3.2), P(tz - 3.2), 6.4 * S, 6.4 * S); }
+      if (!glow) { x.strokeStyle = 'rgba(186,128,56,.6)'; x.lineWidth = 1.5; x.strokeRect(P(tx - 3.2), P(tz - 3.2), 6.4 * S, 6.4 * S); }
       for (let i = 0; i < 8; i++) {   // the 8x8 crossbar: rows, columns and cells
         const a = P(tx - 1.75 + i * .5);
-        if (!glow) { cLine(x, P(tx - 2.3), a, P(tx + 2.2), a, 'rgba(150,165,190,.75)', 1.4); cLine(x, a, P(tz - 2.3), a, P(tz + 2.2), 'rgba(150,165,190,.55)', 1.4); }
-        for (let j = 0; j < 8; j++) { const v = .12 + .88 * Math.pow(r(), 1.3); x.fillStyle = glow ? `rgb(${110 * v | 0},${160 * v | 0},${255 * v | 0})` : `rgb(${40 + 50 * v | 0},${60 + 80 * v | 0},${110 + 120 * v | 0})`; x.fillRect(P(tx - 1.75 + j * .5) - 4, P(tz - 1.75 + i * .5) - 4, 8, 8); }
+        if (!glow) { cLine(x, P(tx - 2.3), a, P(tx + 2.2), a, 'rgba(211,159,82,.75)', 1.4); cLine(x, a, P(tz - 2.3), a, P(tz + 2.2), 'rgba(211,159,82,.55)', 1.4); }
+        for (let j = 0; j < 8; j++) { const v = .12 + .88 * Math.pow(r(), 1.3); x.fillStyle = glow ? `rgb(${255 * v | 0},${176 * v | 0},${72 * v | 0})` : `rgb(${96 + 140 * v | 0},${48 + 110 * v | 0},${22 + 50 * v | 0})`; x.fillRect(P(tx - 1.75 + j * .5) - 4, P(tz - 1.75 + i * .5) - 4, 8, 8); }
       }
       if (!glow) {
-        for (let i = 0; i < 8; i++) { x.fillStyle = '#2c3d63'; x.fillRect(P(tx - 3.05), P(tz - 1.95 + i * .5), .7 * S, .38 * S); x.fillStyle = '#3b2f62'; x.fillRect(P(tx - 1.95 + i * .5), P(tz + 2.35), .38 * S, .7 * S); }   // DACs, ADCs
-        for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${110 + r() * 60 | 0},${50 + r() * 30 | 0},${90 + r() * 60 | 0},.8)`; x.fillRect(P(tx + 2.35) + r() * .6 * S, P(tz + 2.35) + r() * .6 * S, 2 + r() * 6, 2 + r() * 6); }   // neurons + router
+        for (let i = 0; i < 8; i++) { x.fillStyle = '#572a14'; x.fillRect(P(tx - 3.05), P(tz - 1.95 + i * .5), .7 * S, .38 * S); x.fillStyle = '#522612'; x.fillRect(P(tx - 1.95 + i * .5), P(tz + 2.35), .38 * S, .7 * S); }   // DACs, ADCs
+        for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${190 + r() * 50 | 0},${110 + r() * 40 | 0},${50 + r() * 30 | 0},.8)`; x.fillRect(P(tx + 2.35) + r() * .6 * S, P(tz + 2.35) + r() * .6 * S, 2 + r() * 6, 2 + r() * 6); }   // neurons + router
       }
     }
   });
@@ -411,8 +414,8 @@ function buildPkg() {
   const box = (w, h, d, mats, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats); m.position.set(x, y, z); g.add(m); return m; };
   // package substrate: organic build-up layers around a core (seen on the edges), copper traces fanning out on top, BGA balls below
   const subTop = pkgTex(1024, 1024, (x, W) => {
-    const r = rng(94), P = v => (v + 11) / 22 * W; x.fillStyle = '#0d1719'; x.fillRect(0, 0, W, W);
-    for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(90,120,120,${r() * .05})`; x.fillRect(r() * W, r() * W, 2, 2); }
+    const r = rng(94), P = v => (v + 11) / 22 * W; x.fillStyle = '#290a08'; x.fillRect(0, 0, W, W);
+    for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(155,97,40,${r() * .05})`; x.fillRect(r() * W, r() * W, 2, 2); }
     for (let i = 0; i < 160; i++) {
       const side = i % 4, t = (Math.floor(i / 4) + .5) / 40, st = 'rgba(170,140,95,.09)';
       const [a, b] = side === 0 ? [P(-8.3 + 16.6 * t), P(-5.6)] : side === 1 ? [P(-8.3 + 16.6 * t), P(5.6)] : side === 2 ? [P(-8.4), P(-5.5 + 11 * t)] : [P(8.4), P(-5.5 + 11 * t)];
@@ -425,56 +428,56 @@ function buildPkg() {
   });
   const subEdge = pkgTex(256, 80, (x, W, H) => {
     let y = 0; const band = (h, c) => { x.fillStyle = c; x.fillRect(0, y, W, h); y += h; };
-    band(3, '#0b1214'); for (let k = 0; k < 4; k++) { band(2, '#7a6650'); band(5, '#16201f'); }
-    const y0 = y; band(18, '#1d2422'); const r = rng(95); for (let i = 0; i < 200; i++) { x.fillStyle = 'rgba(140,150,140,.25)'; x.fillRect(r() * W, y0 + r() * 18, 3, 1); }
-    for (let k = 0; k < 4; k++) { band(5, '#16201f'); band(2, '#7a6650'); } band(3, '#0b1214');
+    band(3, '#260907'); for (let k = 0; k < 4; k++) { band(2, '#7a6650'); band(5, '#2d0c09'); }
+    const y0 = y; band(18, '#320f0a'); const r = rng(95); for (let i = 0; i < 200; i++) { x.fillStyle = 'rgba(194,138,65,.25)'; x.fillRect(r() * W, y0 + r() * 18, 3, 1); }
+    for (let k = 0; k < 4; k++) { band(5, '#2d0c09'); band(2, '#7a6650'); } band(3, '#260907');
   }, [10, 1]);
   const sEdge = mat({ map: subEdge, metalness: .2, roughness: .6, envMapIntensity: .4 });
-  box(22, .6, 22, [sEdge, sEdge, mat({ map: subTop, metalness: .2, roughness: .6, envMapIntensity: .2 }), mat({ color: 0x0b1012 }), sEdge, sEdge], 0, 0, 0);
-  const balls = inst(new THREE.SphereGeometry(1, 10, 8), mat({ color: 0xb2b8c2, metalness: .95, roughness: .2 }), 22 * 22, g);
+  box(22, .6, 22, [sEdge, sEdge, mat({ map: subTop, metalness: .2, roughness: .6, envMapIntensity: .2 }), mat({ color: 0x260907 }), sEdge, sEdge], 0, 0, 0);
+  const balls = inst(new THREE.SphereGeometry(1, 10, 8), mat({ color: 0xe5b76b, metalness: .95, roughness: .2 }), 22 * 22, g);
   for (let a = 0; a < 22; a++) for (let b = 0; b < 22; b++) put(balls, a * 22 + b, -10 + a * .95, -.42, -10 + b * .95, .22, .22, .22);
   // silicon interposer on C4 bumps: dense RDL wiring on top, TSVs on the cut edges
   const ipTop = pkgTex(1536, 1030, (x, W, H) => {
     const r = rng(96), PX = v => (v + 8.5) / 17 * W, PZ = v => (v + 5.7) / 11.4 * H;
-    x.fillStyle = '#121826'; x.fillRect(0, 0, W, H);
-    for (const v of [-2.83, 2.83]) cLine(x, PX(v), 0, PX(v), H, 'rgba(120,140,180,.12)', 2);   // reticle stitching
-    const lanes = (x0, z0, x1, z1, n, alongX) => { for (let k = 0; k < n; k++) { const o = -1.95 + 3.9 * (k + .5) / n, j = (r() - .5) * .25; if (alongX) { x.strokeStyle = 'rgba(125,155,215,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(PX(x0), PZ(z0 + o)); x.lineTo(PX((x0 + x1) / 2 - .2), PZ(z0 + o)); x.lineTo(PX((x0 + x1) / 2 + .2), PZ(z0 + o + j)); x.lineTo(PX(x1), PZ(z0 + o + j)); x.stroke(); } else { x.strokeStyle = 'rgba(125,155,215,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(PX(x0 + o), PZ(z0)); x.lineTo(PX(x0 + o), PZ((z0 + z1) / 2 - .2)); x.lineTo(PX(x0 + o + j), PZ((z0 + z1) / 2 + .2)); x.lineTo(PX(x0 + o + j), PZ(z1)); x.stroke(); } } };
+    x.fillStyle = '#2a0b08'; x.fillRect(0, 0, W, H);
+    for (const v of [-2.83, 2.83]) cLine(x, PX(v), 0, PX(v), H, 'rgba(187,129,57,.12)', 2);   // reticle stitching
+    const lanes = (x0, z0, x1, z1, n, alongX) => { for (let k = 0; k < n; k++) { const o = -1.95 + 3.9 * (k + .5) / n, j = (r() - .5) * .25; if (alongX) { x.strokeStyle = 'rgba(201,147,72,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(PX(x0), PZ(z0 + o)); x.lineTo(PX((x0 + x1) / 2 - .2), PZ(z0 + o)); x.lineTo(PX((x0 + x1) / 2 + .2), PZ(z0 + o + j)); x.lineTo(PX(x1), PZ(z0 + o + j)); x.stroke(); } else { x.strokeStyle = 'rgba(201,147,72,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(PX(x0 + o), PZ(z0)); x.lineTo(PX(x0 + o), PZ((z0 + z1) / 2 - .2)); x.lineTo(PX(x0 + o + j), PZ((z0 + z1) / 2 + .2)); x.lineTo(PX(x0 + o + j), PZ(z1)); x.stroke(); } } };
     for (const z of [-2.6, 2.6]) { lanes(-1.2, z, 1.2, z, 90, true); lanes(-5.9, z, -3.9, z, 70, true); lanes(3.9, z, 5.9, z, 70, true); }
     for (const xx of [-2.6, 2.6]) lanes(xx, -1.2, xx, 1.2, 90, false);
-    for (let i = 0; i < 120; i++) { const t = (i + .5) / 120, xx = -8.2 + 16.4 * t; cLine(x, PX(xx), PZ(-5.0), PX(xx), PZ(-5.6), 'rgba(125,155,215,.35)'); cLine(x, PX(xx), PZ(5.0), PX(xx), PZ(5.6), 'rgba(125,155,215,.35)'); }   // fan-out to the C4 bumps
+    for (let i = 0; i < 120; i++) { const t = (i + .5) / 120, xx = -8.2 + 16.4 * t; cLine(x, PX(xx), PZ(-5.0), PX(xx), PZ(-5.6), 'rgba(201,147,72,.35)'); cLine(x, PX(xx), PZ(5.0), PX(xx), PZ(5.6), 'rgba(201,147,72,.35)'); }   // fan-out to the C4 bumps
     for (const [cx, cz, w, d] of [[-2.6, -2.6, 4.4, 4.4], [2.6, -2.6, 4.4, 4.4], [-2.6, 2.6, 4.4, 4.4], [2.6, 2.6, 4.4, 4.4], [-6.8, -2.6, 2.6, 3.8], [-6.8, 2.6, 2.6, 3.8], [6.8, -2.6, 2.6, 3.8], [6.8, 2.6, 2.6, 3.8]]) {
-      x.fillStyle = 'rgba(8,11,18,.85)'; x.fillRect(PX(cx - w / 2 - .06), PZ(cz - d / 2 - .06), PX(cx + w / 2 + .06) - PX(cx - w / 2 - .06), PZ(cz + d / 2 + .06) - PZ(cz - d / 2 - .06));   // footprints
-      x.fillStyle = 'rgba(175,185,205,.55)'; for (let s = -w / 2; s <= w / 2; s += .12) for (const e of [-d / 2 - .1, d / 2 + .1]) { x.fillRect(PX(cx + s) - 1, PZ(cz + e) - 1, 2, 2); }
+      x.fillStyle = 'rgba(36,8,6,.85)'; x.fillRect(PX(cx - w / 2 - .06), PZ(cz - d / 2 - .06), PX(cx + w / 2 + .06) - PX(cx - w / 2 - .06), PZ(cz + d / 2 + .06) - PZ(cz - d / 2 - .06));   // footprints
+      x.fillStyle = 'rgba(229,184,108,.55)'; for (let s = -w / 2; s <= w / 2; s += .12) for (const e of [-d / 2 - .1, d / 2 + .1]) { x.fillRect(PX(cx + s) - 1, PZ(cz + e) - 1, 2, 2); }
     }
   });
-  const tsvEdge = pkgTex(512, 32, (x, W, H) => { x.fillStyle = '#1a2130'; x.fillRect(0, 0, W, H); for (let i = 2; i < W; i += 6) { x.fillStyle = '#8994a6'; x.fillRect(i, 4, 1.4, H - 8); } x.fillStyle = '#2b3446'; x.fillRect(0, 0, W, 3); }, [6, 1]);
+  const tsvEdge = pkgTex(512, 32, (x, W, H) => { x.fillStyle = '#310e0a'; x.fillRect(0, 0, W, H); for (let i = 2; i < W; i += 6) { x.fillStyle = '#c38b42'; x.fillRect(i, 4, 1.4, H - 8); } x.fillStyle = '#4b2111'; x.fillRect(0, 0, W, 3); }, [6, 1]);
   const ipE = mat({ map: tsvEdge, metalness: .6, roughness: .35 });
-  box(17, .3, 11.4, [ipE, ipE, mat({ map: ipTop, metalness: .4, roughness: .42, envMapIntensity: .3 }), mat({ color: 0x141a26 }), ipE, ipE], 0, YI - .15, 0);
-  const bump = new THREE.SphereGeometry(1, 8, 6), c4 = inst(bump, mat({ color: 0xc0c6d0, metalness: .95, roughness: .2 }), 420, g);
+  box(17, .3, 11.4, [ipE, ipE, mat({ map: ipTop, metalness: .4, roughness: .42, envMapIntensity: .3 }), mat({ color: 0x2b0b08 }), ipE, ipE], 0, YI - .15, 0);
+  const bump = new THREE.SphereGeometry(1, 8, 6), c4 = inst(bump, mat({ color: 0xecc684, metalness: .95, roughness: .2 }), 420, g);
   { let i = 0; for (const o of [0, .3]) { for (let x = -8.1; x <= 8.11; x += .3) { put(c4, i++, x, .36, 5.45 - o, .08, .08, .08); put(c4, i++, x, .36, -5.45 + o, .08, .08, .08); } for (let z = -5.1; z <= 5.11; z += .3) { put(c4, i++, 8.25 - o, .36, z, .08, .08, .08); put(c4, i++, -8.25 + o, .36, z, .08, .08, .08); } } c4.count = i; }
   // chiplets: 2x2 neuromorphic dies (the first one is the die we came from) and four HBM stacks
   const DC = [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]], HC = [[-6.8, -2.6], [-6.8, 2.6], [6.8, -2.6], [6.8, 2.6]];
-  const dieMap = dieShot(false), dieGlowMap = dieShot(true), sil = mat({ color: 0x1f2633, metalness: .5, roughness: .45, envMapIntensity: .3 });
+  const dieMap = dieShot(false), dieGlowMap = dieShot(true), sil = mat({ color: 0x37130b, metalness: .5, roughness: .45, envMapIntensity: .3 });
   const dieTops = DC.map(() => mat({ map: dieMap, emissiveMap: dieGlowMap, emissive: 0xffffff, emissiveIntensity: .7, metalness: .25, roughness: .55, envMapIntensity: .2 }));
   const dies = DC.map(([x, z], d) => box(4.4, DT, 4.4, [sil, sil, dieTops[d], sil, sil, sil], x, YD + DT / 2, z));
   const dram = pkgTex(512, 748, (x, W, H) => {
-    const r = rng(97); x.fillStyle = '#0e131d'; x.fillRect(0, 0, W, H);
+    const r = rng(97); x.fillStyle = '#280a07'; x.fillRect(0, 0, W, H);
     for (let by = 0; by < 4; by++) for (let bx = 0; bx < 4; bx++) {
       const x0 = 16 + bx * (W - 32) / 4, y0 = 16 + by * (H - 92) / 4 + (by > 1 ? 60 : 0), bw = (W - 32) / 4 - 10, bh = (H - 92) / 4 - 10;
-      x.fillStyle = '#18213a'; x.fillRect(x0, y0, bw, bh);
-      for (let s = 3; s < bh; s += 4) cLine(x, x0 + 2, y0 + s, x0 + bw - 2, y0 + s, `rgba(120,140,190,${.25 + r() * .2})`, 1);   // sub-arrays
-      cLine(x, x0 + bw / 2, y0, x0 + bw / 2, y0 + bh, 'rgba(160,170,200,.4)', 2);
+      x.fillStyle = '#310e0a'; x.fillRect(x0, y0, bw, bh);
+      for (let s = 3; s < bh; s += 4) cLine(x, x0 + 2, y0 + s, x0 + bw - 2, y0 + s, `rgba(188,131,58,${.25 + r() * .2})`, 1);   // sub-arrays
+      cLine(x, x0 + bw / 2, y0, x0 + bw / 2, y0 + bh, 'rgba(218,168,90,.4)', 2);
     }
-    const cy = H / 2; x.fillStyle = '#1b2232'; x.fillRect(12, cy - 14, W - 24, 28);
-    for (let i = 0; i < 70; i++) for (let j = 0; j < 3; j++) { x.fillStyle = 'rgba(190,200,220,.7)'; x.fillRect(18 + i * (W - 36) / 70, cy - 9 + j * 7, 3, 3); }   // the TSV spine
+    const cy = H / 2; x.fillStyle = '#320f0a'; x.fillRect(12, cy - 14, W - 24, 28);
+    for (let i = 0; i < 70; i++) for (let j = 0; j < 3; j++) { x.fillStyle = 'rgba(237,200,136,.7)'; x.fillRect(18 + i * (W - 36) / 70, cy - 9 + j * 7, 3, 3); }   // the TSV spine
   });
-  const coreTop = mat({ map: dram, metalness: .25, roughness: .55, envMapIntensity: .2 }), bond = mat({ color: 0x07090e, metalness: .1, roughness: .9 });
+  const coreTop = mat({ map: dram, metalness: .25, roughness: .55, envMapIntensity: .2 }), bond = mat({ color: 0x230806, metalness: .1, roughness: .9 });
   for (const [x, z] of HC) {
     box(2.8, .1, 4.0, sil, x, YD + .05, z);   // base logic die
     for (let l = 0; l < 8; l++) { const y = YD + .1 + l * .1; box(2.56, .025, 3.76, bond, x, y + .0125, z); box(2.6, .075, 3.8, l === 7 ? [sil, sil, coreTop, sil, sil, sil] : sil, x, y + .0625, z); }
   }
   // micro-bumps between every chiplet and the interposer (seen along the edges)
-  const mb = inst(bump, mat({ color: 0xd0d5dd, metalness: .95, roughness: .2 }), 2400, g);
+  const mb = inst(bump, mat({ color: 0xf4d5a0, metalness: .95, roughness: .2 }), 2400, g);
   { let i = 0; for (const [x, z, w, d] of [...DC.map(([x, z]) => [x, z, 4.4, 4.4]), ...HC.map(([x, z]) => [x, z, 2.8, 4.0])]) for (const o of [.08, .2]) {
       for (let s = -w / 2 + .1; s <= w / 2 - .1 && i < 2398; s += .12) { put(mb, i++, x + s, YI + .04, z - d / 2 + o, .035, .035, .035); put(mb, i++, x + s, YI + .04, z + d / 2 - o, .035, .035, .035); }
       for (let s = -d / 2 + .25; s <= d / 2 - .25 && i < 2398; s += .12) { put(mb, i++, x - w / 2 + o, YI + .04, z + s, .035, .035, .035); put(mb, i++, x + w / 2 - o, YI + .04, z + s, .035, .035, .035); }
@@ -498,7 +501,7 @@ function buildPkg() {
         for (let k = 0; k < 16; k++) { const a = k % 4, b = Math.floor(k / 4), e = Math.floor(tt * 1.5), f = frac(tt * 1.5), on = lerp(hash(d * 16 + k, e), hash(d * 16 + k, e + 1), ss(f)), sc = hidden && d === 0 ? 0 : vis;
           put(tileGlow, d * 16 + k, x - 1.65 + a * 1.1, YD + DT + .004, z - 1.65 + b * 1.1, .55 * sc, .004, .55 * sc); tileGlow.setColorAt(d * 16 + k, COL.copy(CB1).lerp(CFL, on).multiplyScalar(.5 * Math.pow(on, 2))); }
       });
-      for (let k = 0; k < NPK; k++) { const L = LANES[(k * 7) % LANES.length], u = frac(tt * .5 + k * .29), back = k % 2, p = V.lerpVectors(L[back ? 1 : 0], L[back ? 0 : 1], u); put(pk, k, p.x, p.y + .02, p.z, .04 * vis, .04 * vis, .04 * vis); pk.setColorAt(k, COL.copy(back ? COUT : CIN).multiplyScalar(2 * Math.sin(Math.PI * u))); }
+      for (let k = 0; k < NPK; k++) { const L = LANES[(k * 7) % LANES.length], u = frac(tt * .5 + k * .29), back = k % 2, p = V.lerpVectors(L[back ? 1 : 0], L[back ? 0 : 1], u); put(pk, k, p.x, p.y + .02, p.z, .04 * vis, .04 * vis, .04 * vis); pk.setColorAt(k, sig(back ? COUT : CIN, 2 * Math.sin(Math.PI * u))); }
       dirty(pk, tileGlow);
     },
   };
@@ -508,7 +511,11 @@ function buildPkg() {
 const W3 = (x, y) => [(x - 500) / 100, (562 - y) / 100];
 function inB(u, v) { return u * u + ((v - .08) / .72) ** 2 <= 1 || ((u - .5) / .36) ** 2 + ((v + .6) / .24) ** 2 <= 1 || (Math.abs(u - .22 - .35 * (v + .62)) < .075 && v < -.4 && v > -1.05); }
 function buildPeople() {
-  const g = new THREE.Group(), HA = PEOPLE.headA, HB = PEOPLE.headB, r = rng(81);
+  const g = new THREE.Group(), HA = [406, 161, 36], HB = [596, 161, 31], r = rng(81);
+  const figure = (src, w, h, cx, cy, k, at) => {                    // (cx, cy): the middle of the cranium in the picture, k: world units per pixel
+    const m = new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load(src), transparent: true, depthWrite: false, toneMapped: false });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w * k, h * k), m); p.position.set(at[0] + (w / 2 - cx) * k, at[1] - (h / 2 - cy) * k, -.3); p.renderOrder = -2; g.add(p); return m; };
+  const figA = figure('img/talk_weaver.webp', 904, 866, 448, 142, .002, W3(HA[0], HA[1])), figB = figure('img/talk_statue.webp', 1052, 902, 458, 152, .0017, W3(HB[0], HB[1]));
   const [hax, hay] = W3(HA[0], HA[1]), [hbx, hby] = W3(HB[0], HB[1]), bsA = HA[2] * .78 / 100, bsB = HB[2] * .78 / 100;
   // the two speakers, stippled
   const pts = PEOPLE.pts, np = pts.length / 4, pos = new Float32Array(np * 3), col = new Float32Array(np * 3), AIDX = [];
@@ -516,12 +523,12 @@ function buildPeople() {
     const [x, y] = W3(pts[i * 4] / 10, pts[i * 4 + 1] / 10), tn = pts[i * 4 + 2] / 9, who = pts[i * 4 + 3];
     const hd = Math.hypot(x - (who ? hbx : hax), y - (who ? hby : hay)) < (who ? HB[2] : HA[2]) / 100 * 1.3;
     pos.set([x, y, (r() - .5) * .04], i * 3);
-    const k = (hd ? .45 : 1) * (.45 + .5 * (1 - tn)); col.set([lerp(1, 80 / 255, k), lerp(1, 0, k), lerp(1, 0, k)], i * 3);
+    const k = (hd ? .45 : 1) * (.45 + .5 * (1 - tn)); col.set([lerp(.953, .314, k), lerp(.906, 0, k), lerp(.882, 0, k)], i * 3);
     if (!who) AIDX.push([i, hd ? 1 : .85]);
   }
   const COL0 = col.slice();
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const people = new THREE.Points(pg, new THREE.PointsMaterial({ size: 2.6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .4, vertexColors: true })); people.frustumCulled = false; g.add(people);
+  const people = new THREE.Points(pg, new THREE.PointsMaterial({ size: 2.6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .4, vertexColors: true })); people.frustumCulled = false;
   // A: a brain of cells (knowledge graph)
   const BN = []; { const r2 = rng(3); for (let k = 0; k < 60000 && BN.length < 230; k++) { const u = r2() * 2.1 - 1.05, v = r2() * 1.9 - 1.05; if (inB(u, v) && BN.every(p => Math.hypot(u - p[0], v - p[1]) > .08)) BN.push([u, v]); } for (let i = 0; i < 110; i++) { const t = i / 110 * 6.2832, rr = 1 + .035 * Math.sin(7 * t); BN.push([rr * Math.cos(t), .08 + .72 * rr * Math.sin(t)]); } }
   const gp = BN.map(([u, v]) => new THREE.Vector3(hax - bsA * u, hay + bsA * (v + .08), (r() - .5) * .08)), seg2 = [];
@@ -538,31 +545,32 @@ function buildPeople() {
   }
   const lg = new THREE.BufferGeometry().setFromPoints(LP), lcol = new Float32Array(LP.length * 3); lg.setAttribute('color', new THREE.BufferAttribute(lcol, 3));
   const lattice = new THREE.Points(lg, new THREE.PointsMaterial({ size: 3 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, vertexColors: true, toneMapped: false })); lattice.frustumCulled = false; g.add(lattice);
-  const chipSlot = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .2), new THREE.MeshStandardMaterial({ color: 0x1b2230, metalness: .6, roughness: .4 })); chipSlot.position.set(hbx, hby, 0); g.add(chipSlot);
-  const ground = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.2, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .2 })); g.add(ground);
-  const MA = new THREE.Vector3(hax + HA[2] * .95 / 100, hay - HA[2] * .42 / 100, 0), MB = new THREE.Vector3(hbx - HB[2] * .95 / 100, hby - HB[2] * .42 / 100, 0);
-  const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 4 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0x500000, transparent: true })); sp.frustumCulled = false; g.add(sp);
-  const LC = new THREE.Color(), LDIM = new THREE.Color(0x1d3a6e), LBR = new THREE.Color(0x9cc4ff), LINK = new THREE.Color(0x1f4fa8);
+  const chipSlot = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .2), new THREE.MeshStandardMaterial({ color: 0x320f0a, metalness: .6, roughness: .4 })); chipSlot.position.set(hbx, hby, 0); g.add(chipSlot);
+  const ground = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.2, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .2 }));
+  const MA = new THREE.Vector3(hax + .31, hay - .312, 0), MB = new THREE.Vector3(hbx - .325, hby - .383, 0);
+  const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) - .07 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .8 })); g.add(say);
+  const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 7 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); sp.frustumCulled = false; g.add(sp);
+  const LC = new THREE.Color(), LDIM = new THREE.Color(0xcfae98), LBR = new THREE.Color(0xc8821a), LINK = new THREE.Color(0xb9701f);
   return {
-    g, view: { t: [(hax + hbx) / 2, 2.3, 0], d: 10.5, az: 0, el: .12 }, anchor: [hbx, hby + .012, 0], r: .2 / 22,
+    g, view: { t: [(hax + hbx) / 2 + .1, hay - .62, 0], d: 5.6, az: 0, el: .03 }, anchor: [hbx, hby + .012, 0], r: .2 / 22,
     hide(h) { chipSlot.visible = !h; },
-    HAX: [hax, hay, bsA], faceB: [hbx - HB[2] * .9 / 100, hby, 0], mode: 'end', fadeA: 0, _fa: -1,
+    HAX: [hax, hay, bsA], faceB: [hbx - HB[2] * .9 / 100, hby, 0], mode: 'end', fadeA: 0, fadeB: 0, _fa: -1,
     get labels() { return this.mode === 'end' ? [['brain of cells', [hax, hay + .45, 0]], ['brain of silicon', [hbx, hby + .45, 0]]] : []; },
     white: 0,
     update(tt) {
       const end = this.mode === 'end'; gEdges.visible = gNodes.visible = lattice.visible = end; if (!end) chipSlot.visible = false;
-      if (this._fa !== this.fadeA) { this._fa = this.fadeA; for (const [i, w] of AIDX) for (let c = 0; c < 3; c++) col[i * 3 + c] = lerp(COL0[i * 3 + c], 1, this.fadeA * w); pg.attributes.color.needsUpdate = true; }
+      if (this._fa !== this.fadeA) { this._fa = this.fadeA; for (const [i, w] of AIDX) for (let c = 0; c < 3; c++) col[i * 3 + c] = lerp(COL0[i * 3 + c], [.953, .906, .882][c], this.fadeA * w); pg.attributes.color.needsUpdate = true; }
       const wht = this.white, dir = new THREE.Vector3(.8, .3, .5).normalize();
       for (let i = 0; i < LP.length; i++) {
         const ph = LP[i].dot(dir) * 18 - tt * 2.2, b = Math.pow(Math.max(0, Math.sin(ph)), 6) + .25 * hash(i, Math.floor(tt * 4)) ** 4;
         LC.copy(LDIM).lerp(LBR, clamp(b)).multiplyScalar(1 + 1.6 * b);
-        LC.lerp(LINK.clone().lerp(new THREE.Color(0x0f2f6e), clamp(b)), wht);
+        LC.lerp(LINK.clone().lerp(new THREE.Color(0xc8821a), clamp(b)), wht);
         lcol.set([LC.r, LC.g, LC.b], i * 3);
       }
       lg.attributes.color.needsUpdate = true;
       const P = sp.geometry.attributes.position, dirn = Math.floor(tt * .25) % 2, from = dirn ? MB : MA, to = dirn ? MA : MB;
-      for (let i = 0; i <= 40; i++) { const s = i / 40, y = lerp(from.y, to.y, s) + .34 * Math.sin(Math.PI * s), wv = Math.max(0, Math.sin(6.2832 * (s * 2.2 - tt * .9))); P.setXYZ(i, lerp(from.x, to.x, s), wv > .3 ? y : -99, 0); }
-      P.needsUpdate = true; sp.material.opacity = wht * (end ? 1 : 1 - this.fadeA);
+      for (let i = 0; i <= 40; i++) { const s = i / 40, y = lerp(from.y, to.y, s) - .07 * Math.sin(Math.PI * s), wv = Math.max(0, Math.sin(6.2832 * (s * 2.2 - tt * .9))); P.setXYZ(i, lerp(from.x, to.x, s), wv > .72 ? y : -99, 0); }
+      P.needsUpdate = true; sp.material.opacity = wht * (end ? 1 : 1 - this.fadeA); say.material.opacity *= sp.material.opacity; figA.opacity *= 1 - this.fadeA; figB.opacity *= 1 - this.fadeB;
     },
   };
 }
@@ -636,7 +644,7 @@ void main() { vec2 c = gl_PointCoord - 0.5; float d = dot(c, c); if (d > 0.25) d
 const LIGHT = new THREE.Vector3(-.45, .8, .4).normalize();
 function stipMat(color, o = {}) {
   const m = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(color) }, uHot: { value: new THREE.Color(o.hot ?? 0x1a0000) }, uOp: { value: 1 }, uPx: UPX,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uHot: { value: new THREE.Color(o.hot ?? 0xd98a10) }, uOp: { value: 1 }, uPx: UPX,
       uSize: { value: (o.size ?? 1.6) * PXR }, uDens: { value: o.dens ?? .1 }, uTone0: { value: o.tone0 ?? .22 }, uRim: { value: o.rim ?? 1.2 }, uL: { value: LIGHT },
       uW: { value: [-99, -99, -99, -99] }, uWw: { value: .35 }, uT: { value: 0 }, uSoma: { value: 0 }, uDmax: { value: 10 }, uWave: { value: 0 } },
     vertexShader: STIP_VS, fragmentShader: STIP_FS, transparent: true, depthWrite: false,
@@ -732,7 +740,7 @@ function buildNeuron() {
   // the cell that fires
   const A = cell(NEURON_SWC.a, 0x500000, { rho: 900, salt: 1, spines: true, occ: true, boost: true, mat: { dens: .1 } });
   // the next cell: pick one of its dendrites, about 100 µm left of its soma and running up, and stand it on the spine's shaft
-  const Bn = cell(NEURON_SWC.b, 0x6e3434, { rho: 800, salt: 2, spines: true, occ: true, boost: true, mat: { dens: .085, tone0: .18 }, place(N, sub) {
+  const Bn = cell(NEURON_SWC.b, 0xa4574a, { rho: 800, salt: 2, spines: true, occ: true, boost: true, mat: { dens: .085, tone0: .18 }, place(N, sub) {
     let best = -1, bs = 1e9;
     N.forEach((nd, i) => { if (nd.par < 0 || nd.d < 3.5 || nd.d > 9) return; const dir = nd.p.clone().sub(N[nd.par].p).normalize(); const sc = Math.abs(nd.p.x + 5) + .5 * Math.abs(nd.p.y - 1) + .6 * Math.abs(nd.p.z) + 4 * (1 - Math.abs(dir.y)); if (sc < bs) { bs = sc; best = i; } });
     const nd = N[best], dir = nd.p.clone().sub(N[nd.par].p).normalize(); if (dir.y < 0) dir.negate();
@@ -774,7 +782,7 @@ function buildNeuron() {
   const Bs = stipBuf(), X = x => SYN[0] + RSYN * x;
   sBlob(Bs, R, [X(1.8), 0, 0], 1.9 * RSYN, 2.6 * RSYN, 2.6 * RSYN, 900 * 30, { xmin: X(.5) });
   sTube(Bs, R, new THREE.Vector3(X(3.55), 0, 0), new THREE.Vector3(X(8.8), 0, 0), .62 * RSYN, .55 * RSYN, 900 * 25, 0, 0, 1, 0);
-  const matS = stipMat(0x6e3434, { dens: .085, tone0: .18 }); g.add(stipPoints(Bs, matS));
+  const matS = stipMat(0xa4574a, { dens: .085, tone0: .18 }); g.add(stipPoints(Bs, matS));
   const salt = s => { if (s < NODES[0]) return s; for (let i = 0; i < NODES.length - 1; i++) if (s < NODES[i + 1]) { const f = (s - NODES[i]) / (NODES[i + 1] - NODES[i]); return NODES[i] + (NODES[i + 1] - NODES[i]) * ss(clamp((f - .6) / .4)); } return s; };
   return {
     g, view: { t: [7.5, 1, 0], d: 52, az: .25, el: .2 }, hide() {},
@@ -791,7 +799,7 @@ function buildNeuron() {
 
 // one synapse, side view: presynaptic terminal (x < 0), a 20 nm cleft, a spine head of the next neuron (x > 0.5). Four spikes strengthen it.
 // Same stipple as the neurons; ions and transmitters are solid beads with short trails.
-const C_T = new THREE.Color(0x3d6fb6), C_NA = new THREE.Color(0x7b5ea7), C_CA = new THREE.Color(0x2f7f8f), C_K = new THREE.Color(0x6b7a8f), C_R = new THREE.Color(0x4e668b);
+const C_T = new THREE.Color(0xc8821a), C_NA = new THREE.Color(0x7a1a16), C_CA = new THREE.Color(0xd9601f), C_K = new THREE.Color(0xb98a7c), C_R = new THREE.Color(0xa8643c);
 const insDone = s => clamp(Math.floor(s - .93) + 1, 0, 4);
 function spikeState(s) { const k = Math.min(3, Math.floor(s)); return { s, k, ph: s >= 4 ? 1 : s - k, done: s >= 4 }; }
 const DOT_VS = `
@@ -818,7 +826,7 @@ function dotLayer(n, parent) {
 }
 function buildSynapse() {
   const g = new THREE.Group(), R = rng(31), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-  const PRE = 0x500000, POST = 0x34496b;
+  const PRE = 0x500000, POST = 0xa4574a;
   // presynaptic terminal: a bouton flattened at the active zone (x = -0.05), the axon behind it; two shells read as a lipid bilayer at the edge
   const Bp = stipBuf();
   sBlob(Bp, R, [-3, 0, 0], 3.2, 3.6, 3.6, 650, { xmax: -.05 }); sBlob(Bp, R, [-3, 0, 0], 3.07, 3.47, 3.47, 220, { xmax: -.18 });
@@ -834,10 +842,10 @@ function buildSynapse() {
   // postsynaptic density: a dense band under the membrane, where receptors are anchored
   const Bd = stipBuf();
   for (let j = 0; j < 3200; j++) { const rr = 1.45 * Math.sqrt(R()), th = R() * 6.2832; sAdd(Bd, R, .58 + R() * .22 * (1 - .5 * rr / 1.45), rr * Math.cos(th), rr * Math.sin(th), -1, 0, 0, 2500, 1e9, 0, 1, 0); }
-  g.add(stipPoints(Bd, stipMat(0x1f2c45, { dens: .16, size: 1.4, tone0: .7, rim: 0 })));
+  g.add(stipPoints(Bd, stipMat(0xb0604f, { dens: .16, size: 1.4, tone0: .7, rim: 0 })));
   // adhesion proteins bridging the cleft
   const AD = []; for (let k = 0; k < 30; k++) { const rr = 1.25 * Math.sqrt(hash(k, 8)), th = hash(k, 9) * 6.2832, y = rr * Math.cos(th), z = rr * Math.sin(th); AD.push(V3(-.04, y, z), V3(.18, y + .05, z), V3(.18, y + .05, z), V3(.5, y, z)); }
-  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(AD), new THREE.LineBasicMaterial({ color: 0x34496b, transparent: true, opacity: .28 })));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(AD), new THREE.LineBasicMaterial({ color: 0xa4574a, transparent: true, opacity: .4 })));
   // synaptic vesicles: stippled shells; one docks and fuses on each spike
   const vb = stipBuf(); sBlob(vb, R, [0, 0, 0], .42, .42, .42, 1400, {}); const vgeo = stipPoints(vb, stipMat(PRE)).geometry;
   const vmat = stipMat(PRE, { dens: .2, size: 1.3, rim: 2, tone0: .3 }), dmat = stipMat(PRE, { dens: .2, size: 1.3, rim: 2, tone0: .3 });
@@ -891,14 +899,14 @@ const fitPoints = () => PTS.forEach(([m, s0]) => { m.size = s0 / Math.pow(FIT, .
 fitPoints();
 const [hax, hay, bsA] = LP.HAX;
 const TR = {
-  PB: { o: LP, i: LB, a: [hax, hay, 0], r: bsA, dark: () => 0, fov: [3.8, .25], set(s) { LP.mode = 'start'; LP.fadeA = seg(s, .08, .45); } },
+  PB: { o: LP, i: LB, a: [hax, hay, 0], r: bsA, dark: () => 0, fov: [1.6, .25], set(s) { LP.mode = 'start'; LP.fadeA = seg(s, .08, .45); LP.fadeB = 0; } },
   BN: { o: LB, i: LN, a: LB.tgt.toArray(), r: .021, dark: () => 0, fov: [.25, 4.3e-4] },
   NS: { o: LN, i: LS, a: SYN, r: RSYN, dark: () => 0, fov: [4.3e-4, 1.2e-6] },
   SM: { o: LS, i: LM, a: [.22, 0, 0], r: 2.7, swap: true, dark: s => seg(s, .38, .6), fov: [1.2e-6, 1.2e-8] },
   MX: { o: LX, i: LM, a: LX.anchor, r: LX.r, dark: () => 1, fov: [2e-6, 1.2e-8] },
   XT: { o: LT, i: LX, a: LT.anchor, r: LT.r, dark: () => 1, fov: [1.2e-4, 2e-6] },
   TK: { o: LK, i: LT, a: LK.anchor, r: LK.r, dark: () => 1, fov: [5e-2, 1.2e-4] },
-  KP: { o: LP, i: LK, a: LP.anchor, r: LP.r, dark: s => 1 - seg(1 - s, .45, .85), fov: [3.8, 5e-2], set() { LP.mode = 'end'; LP.fadeA = 0; } },
+  KP: { o: LP, i: LK, a: LP.anchor, r: LP.r, dark: s => 1 - seg(1 - s, .45, .85), fov: [1.6, 5e-2], set(s) { LP.mode = 'end'; LP.fadeA = 0; LP.fadeB = seg(s, .04, .3); } },
 };
 // scroll script: [transition, s from, s to, weight, caption (or [a, b, split])]
 const SEGS = [
@@ -933,11 +941,11 @@ function fadeGroup(g, a) {
 const ov = document.getElementById('ov'), O = ov.getContext('2d');
 ov.width = Math.round(W * PXR); ov.height = Math.round(H * PXR); O.setTransform(PXR, 0, 0, PXR, 0, 0);
 const FACE = []; for (let i = 0; i < FACE_PTS.length; i += 3) FACE.push([FACE_PTS[i] / 1000, FACE_PTS[i + 1] / 1000, FACE_PTS[i + 2] / 9]);
-let INK = [80, 0, 0], PAPER = [255, 255, 255];
+let INK = [80, 0, 0], PAPER = [243, 231, 225];
 const ink = a => `rgba(${INK[0]},${INK[1]},${INK[2]},${clamp(a)})`, paper = a => `rgba(${PAPER[0]},${PAPER[1]},${PAPER[2]},${clamp(a)})`;
 const oL = (x0, y0, x1, y1, w, st) => { O.beginPath(); O.moveTo(x0, y0); O.lineTo(x1, y1); O.lineWidth = w; O.strokeStyle = st; O.stroke(); };
 const oD = (x, y, r, f) => { O.beginPath(); O.arc(x, y, r, 0, 6.2832); O.fillStyle = f; O.fill(); };
-const oT = (t, x, y, f, size, align = 'left', wt = 500) => { O.font = size ? `italic 500 ${size}px "Cormorant Garamond", Georgia, serif` : `${wt} 10.5px "Inter Tight", sans-serif`; O.letterSpacing = size ? '0px' : '1px'; O.textAlign = align; O.fillStyle = f; O.fillText(size ? t : t.toUpperCase(), x, y); };
+const oT = (t, x, y, f, size, align = 'left', wt = 500) => { O.font = size ? `italic 500 ${size}px "Source Serif 4", Georgia, serif` : `${wt} 10.5px "Inter Tight", sans-serif`; O.letterSpacing = size ? '0px' : '1px'; O.textAlign = align; O.fillStyle = f; O.fillText(size ? t : t.toUpperCase(), x, y); };
 const oPanel = (x, y, w, h, a, title) => { O.fillStyle = paper(.93 * a); O.fillRect(x, y, w, h); O.lineWidth = 1; O.strokeStyle = ink(.4 * a); O.strokeRect(x, y, w, h); if (title) oT(title, x + 10, y + 17, ink(a), 0, 'left', 600); };
 // eye, ear and mouth: a small mark on the head, a dashed path with an arrow, and dots flowing the way the signal goes
 function oArrow(x0, y0, x1, y1, a, bend, flow, gap = 14) {
@@ -961,7 +969,7 @@ function drawIO(io, lb, tt, P) {
   const fr = Math.floor(tt * 12);
   if (P.faceB) for (const k of [-24, -8, 8, 24]) oL(P.faceB[0], P.faceB[1] + k, P.eye[0], P.eye[1], 1, ink(io * .14));
   // eye: DVS events build up into a frame, which travels in through the eye to the back of the brain
-  const CP = compact(), FT = CP ? 15 : 22, ps = CP ? 96 : 150, px0 = CP ? W - ps - 52 : W * .60, py0 = CP ? H * .13 : H * .14, pcx = px0 + ps / 2, pcy = py0 + ps / 2, fs = ps * .44;
+  const CP = compact(), FT = CP ? 14 : 18, ps = CP ? 96 : 150, px0 = CP ? W - ps - 52 : W * .60, py0 = CP ? H * .13 : H * .14, pcx = px0 + ps / 2, pcy = py0 + ps / 2, fs = ps * .44;
   const cyc = (tt * .2) % 1, acc = seg(cyc, .05, .55), pk = seg(cyc, .66, .95);
   oPanel(px0, py0, ps, ps, io);
   oArrow(px0, py0 + ps * .7, P.eye[0], P.eye[1], io, -.4, tt * .6);
@@ -1016,7 +1024,7 @@ function drawGraphs(aS, aG, aM, sS, sM) {
     oPanel(L, 76, PW, 150, aM, 'VOLTAGE PULSES  ·  SAME FOUR EVENTS');
     const pts = [[gx(0), 200]];
     for (let j = 0; j < 4; j++) { if (sM < j + .05) break; const e = Math.min(sM, j + .85); pts.push([gx(j + .05), 200], [gx(j + .05), 130], [gx(e), 130]); if (sM >= j + .85) pts.push([gx(j + .85), 200]); }
-    pts.push([gx(Math.min(4, sM)), pts[pts.length - 1][1]]); path(pts, 1.6, `rgba(127,178,255,${aM})`);
+    pts.push([gx(Math.min(4, sM)), pts[pts.length - 1][1]]); path(pts, 1.6, `rgba(176,104,14,${aM})`);
   }
   if (aG > .003) {
     oPanel(L, 240, PW, 132, aG, 'CONNECTION STRENGTH');
@@ -1024,13 +1032,13 @@ function drawGraphs(aS, aG, aM, sS, sM) {
     for (let j = 1; j <= 4; j++) oT(String(j), gx(j - .5), 366, ink(aG * .5), 0, 'center');
     const bio = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sS) break; bio.push([gx(s), gy(gBio(s))]); } if (bio.length > 1) path(bio, 2, ink(aG * (aM > 0 ? .5 : 1)));
     oT('synapse · receptors', L + 10, 284, ink(aG * (aM > 0 ? .6 : 1)));
-    if (sM > 0 && aM > 0) { const mem = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sM) break; mem.push([gx(s), gy(gMem(s))]); } if (mem.length > 1) path(mem, 2, `rgba(127,178,255,${aM})`); oT('memristor · filament', L + 10, 300, `rgba(127,178,255,${aM})`); }
+    if (sM > 0 && aM > 0) { const mem = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sM) break; mem.push([gx(s), gy(gMem(s))]); } if (mem.length > 1) path(mem, 2, `rgba(176,104,14,${aM})`); oT('memristor · filament', L + 10, 300, `rgba(176,104,14,${aM})`); }
   }
   O.restore();
 }
 
 /* ===================== render ===================== */
-const LOG0 = Math.log10(3.8), LOG1 = Math.log10(1.2e-8);
+const LOG0 = Math.log10(1.6), LOG1 = Math.log10(1.2e-8);
 function fmt(m) { if (m >= 1) return m.toFixed(1) + ' m'; if (m >= .01) return Math.round(m * 100) + ' cm'; if (m >= 1e-3) return Math.round(m * 1e3) + ' mm'; if (m >= 1e-6) { const v = m * 1e6; return (v >= 10 ? Math.round(v) : v.toFixed(1)) + ' µm'; } return Math.round(m * 1e9) + ' nm'; }
 /* ===================== navigation: drag along the field-of-view scale ===================== */
 // The scale is one line along the story: the field of view shrinks down to 10 nm at the middle (the memristor) and grows again
@@ -1102,7 +1110,7 @@ const spikeLoop = t => Math.min(4, (t * .55) % 5.2), setLoop = t => { const x = 
 const labelBox = document.getElementById('labels'), labPool = [];
 function labelEl(i) { while (labPool.length <= i) { const d = document.createElement('div'); d.className = 'lab'; labelBox.appendChild(d); labPool.push(d); } return labPool[i]; }
 const composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene, camera));
-const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 1.2, .5, .5); composer.addPass(bloom);
+const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 1.2, .4, .72); composer.addPass(bloom);
 // follow the window: canvas, camera, bloom, overlay and point sizes
 function onResize() {
   W = innerWidth; H = innerHeight; UPX.value = H * PXR / 2; FIT = fitOf(); fitPoints();
@@ -1137,13 +1145,11 @@ function frameAt(q, tt, loopT = null) {
   // paper and darkness
   const dk = T.dark(s); LP.white = 1 - dk;
   if (EMBED && Math.abs(dk - sentDk) > .004) { sentDk = dk; parent.postMessage({ nm: 'dark', v: dk }, '*'); }
-  scene.background.copy(WHITE).lerp(DARK, dk); scene.fog.color.copy(scene.background); scene.fog.density = dk * .9 / d;
-  bloom.strength = 1.2 * dk; hemi.intensity = lerp(.95, .32, dk); key.intensity = lerp(.85, .95, dk);
+  scene.background.copy(dk > .5 ? DARK : WHITE); scene.fog.color.copy(scene.background); scene.fog.density = dk * .35 / d;
+  bloom.strength = .42 * dk; hemi.intensity = lerp(.95, .85, dk); key.intensity = lerp(.85, 1.5, dk);
   const rs = document.documentElement.style;
-  rs.setProperty('--bg', mixHex(0xffffff, 0x05070b, dk)); rs.setProperty('--text', mixHex(0x1d1d1d, 0xe8e6ea, dk)); rs.setProperty('--mute', mixHex(0x7a6f6f, 0x8d93a1, dk)); rs.setProperty('--acc', mixHex(0x500000, 0x7fb2ff, dk));
-  INK = [Math.round(lerp(80, 232, dk)), Math.round(lerp(0, 230, dk)), Math.round(lerp(0, 234, dk))]; PAPER = [Math.round(lerp(255, 5, dk)), Math.round(lerp(255, 7, dk)), Math.round(lerp(255, 11, dk))];
   o.update(tt, T.swap ? 1 : seg(1 - s, .5, .8)); inn.update(tt, 1);
-  if (dk > .5) composer.render(); else renderer.render(scene, camera);
+  renderer.render(scene, camera);
   // labels of the level that fills the screen
   let li = 0;
   const show = (Lv, al, sc, off) => { if (al <= .02) return; for (const [txt, p] of Lv.labels) { const v = new THREE.Vector3(off[0] + sc * p[0], off[1] + sc * p[1], off[2] + sc * p[2]).project(camera); const e = labelEl(li++); e.innerHTML = txt + '<i></i>'; e.style.left = ((v.x + 1) / 2 * W) + 'px'; e.style.top = ((1 - v.y) / 2 * H) + 'px'; e.style.opacity = v.z < 1 ? al : 0; } };
