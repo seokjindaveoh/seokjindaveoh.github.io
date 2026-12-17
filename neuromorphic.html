@@ -80,6 +80,7 @@
   }
   #navh .sw{display:none}
   @media (pointer: coarse) { #navh .sw{display:inline} }
+#stage>canvas:first-child{-webkit-mask-image:linear-gradient(transparent,#000 84px);mask-image:linear-gradient(transparent,#000 84px)}
 @font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4.woff2) format("woff2");font-weight:200 600}
 @font-face{font-family:"Inter Tight";src:url(fonts/InterTight.woff2) format("woff2");font-weight:300 700}
 </style>
@@ -552,10 +553,8 @@ function buildPeople() {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(49)].map((_, i) => at(i / 48))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: op })); g.add(l); return { at, l }; });
   const bead = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(6)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); bead.frustumCulled = false; g.add(bead);
   bead.onBeforeRender = () => { const t = performance.now() / 1000, P = bead.geometry.attributes.position; arcs.forEach((a, i) => { for (let k = 0; k < 2; k++) { let s = (t * (.16 + .05 * i) + k * .5 + i * .23) % 1; if (i % 2) s = 1 - s; const p = a.at(s); P.setXYZ(i * 2 + k, p.x, p.y, 0); } }); P.needsUpdate = true; };
-  const web = []; { const r7 = rng(7), mid = (hax + hbx) / 2, N = []; for (let k = 0; k < 6000 && N.length < 170; k++) { const p = new THREE.Vector3(mid + (r7() * 2 - 1) * 4.4, hay - .7 + (r7() * 2 - 1) * 2.4, -.6); if (N.every(q => q.distanceTo(p) > .4)) N.push(p); }
-    const E = []; N.forEach(p => { const o = N.map((q, j) => [q.distanceTo(p), j]).sort((a, b) => a[0] - b[0]); for (let m = 1; m <= 2; m++) if (o[m][0] < .95) E.push(p, N[o[m][1]]); });
-    const L = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(E), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .15 })); L.renderOrder = -3; g.add(L);
-    const D = new THREE.Points(new THREE.BufferGeometry().setFromPoints(N), new THREE.PointsMaterial({ size: 6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .05, color: 0xd08a1e, transparent: true, opacity: .75 })); D.frustumCulled = false; D.renderOrder = -3; g.add(D); web.push(L.material, D.material, bead.material, ...arcs.map(a => a.l.material)); }
+  const web = []; { const hall = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 5.4), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('img/talk_hall.webp'), transparent: true, depthWrite: false, toneMapped: false })); hall.position.set((hax + hbx) / 2 + .1, hay - .25, -.6); hall.renderOrder = -3; g.add(hall);
+    web.push(hall.material, bead.material, ...arcs.map(a => a.l.material)); }
   const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 7 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); sp.frustumCulled = false; g.add(sp);
   const LC = new THREE.Color(), LDIM = new THREE.Color(0x8a4a1c), LBR = new THREE.Color(0xffc65a), LINK = new THREE.Color(0xb9701f);
   return {

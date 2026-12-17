@@ -423,7 +423,7 @@
   history.scrollRestoration = 'manual';
   addEventListener('hashchange', show); show();
   // 12/17: while the 3D view is dark and sits under the menu, the menu takes the dark ground too
-  let dkv = 0; const dkset = () => { const r = frame.getBoundingClientRect(); document.body.classList.toggle('dk', dkv > .5 && document.body.dataset.p === 'research' && r.top < 60 && r.bottom > 60); };
+  let dkv = 0; const dkset = () => { const r = frame.getBoundingClientRect(); document.body.classList.toggle('dk', dkv > .5 && document.body.dataset.p === 'research' && r.top < 130 && r.bottom > 60); };
   addEventListener('message', e => { if (e.data && e.data.nm === 'dark') { dkv = e.data.v; dkset(); } }); addEventListener('scroll', dkset, { passive: true }); addEventListener('hashchange', dkset);
   // the 3D view runs only while on screen
   new IntersectionObserver(es => es.forEach(e => {

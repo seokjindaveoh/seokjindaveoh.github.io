@@ -172,6 +172,8 @@ body[data-p=about] main{padding-top:0}
 
 /* 12/17: the 3D view fits under the fixed menu; from the memristor on it is dark, and so is the menu above it */
 .nm-frame{height:calc(100svh - 74px);scroll-margin-top:74px}
-body.dk .bar::before{background:linear-gradient(#0a0605 62%,transparent)}
+body.dk .bar::before{background:#0a0605;opacity:1}
+.bar::before{transition:opacity .3s ease,background-color .4s ease}
+body.dk .bar a{transition:color .4s ease}
 body.dk .bar a{color:#f1e6da}
-@media (max-width:900px){.nm-frame{height:calc(100svh - 88px);scroll-margin-top:88px}body.dk .bar::before{background:linear-gradient(#0a0605 84%,transparent)}}
+@media (max-width:900px){.nm-frame{height:calc(100svh - 88px);scroll-margin-top:88px}}
