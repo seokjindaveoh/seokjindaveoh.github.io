@@ -46,7 +46,7 @@
   #nav::before{content:"";position:absolute;top:-12px;bottom:-12px;left:-6px;right:-10px}   /* a wider strip to grab than the thin line */
   canvas{touch-action:pan-y}   /* vertical swipes scroll the page, sideways swipes change chapter */
   #nav .rail{position:absolute;left:15px;top:0;bottom:0;width:1px;background:var(--mute)}
-  #nav .sc{position:absolute;right:26px;transform:translateY(-50%);font-size:11px;letter-spacing:.06em;color:#5f3832;white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:rgba(243,231,225,.84)}
+  #nav .sc{position:absolute;right:26px;transform:translateY(-50%);font-size:11px;letter-spacing:.06em;color:var(--lab,#5f3832);white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:var(--labbg,rgba(243,231,225,.84))}
   #nav .tk{position:absolute;left:11px;width:9px;height:1px;background:var(--mute);pointer-events:none}
   #nav .st{position:absolute;left:15px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1px solid var(--mute);background:var(--bg);padding:0;cursor:pointer}
   #nav .st.on{border-color:var(--acc)}
@@ -57,7 +57,7 @@
   .cap .n{font:600 13px "Inter Tight";letter-spacing:.14em;color:var(--acc)}
   .cap h2{font:300 42px/1.08 "Source Serif 4",serif;margin:6px 0 8px;color:var(--acc)}
   .cap p{font-size:13px;line-height:1.5;color:var(--mute);margin:0}
-  .lab{position:absolute;transform:translate(-50%,-100%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5f3832;white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:rgba(243,231,225,.84)}
+  .lab{position:absolute;transform:translate(-50%,-100%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lab,#5f3832);white-space:nowrap;pointer-events:none;padding:2px 5px 0;background:var(--labbg,rgba(243,231,225,.84))}
   .lab i{display:block;width:1px;height:14px;margin:4px auto 0;background:currentColor;opacity:.6}
   /* phones (portrait): smaller type, the scale keeps to the right edge with only 1 m · 10 nm · 1 m, captions stay clear of it */
   @media (max-width: 640px) {
@@ -134,7 +134,7 @@ const PXR = renderer.getPixelRatio(), UPX = { value: H * PXR / 2 };   // one sha
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 document.getElementById('stage').prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const DARK = new THREE.Color(0xf3e7e1), WHITE = new THREE.Color(0xf3e7e1);
+const DARK = new THREE.Color(0x0a0605), WHITE = new THREE.Color(0xf3e7e1);
 scene.background = WHITE.clone(); scene.fog = new THREE.FogExp2(0xf3e7e1, 0);
 const camera = new THREE.PerspectiveCamera(30, W / H, .001, 500);
 const hemi = new THREE.HemisphereLight(0xe1b161, 0x220806, .32); scene.add(hemi);
@@ -149,8 +149,7 @@ const glow = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: fa
 const metal = () => new THREE.MeshStandardMaterial({ color: 0xa2682a, metalness: .85, roughness: .35 });
 const std = c => new THREE.MeshStandardMaterial({ color: c, metalness: .3, roughness: .65 });
 const dirty = (...ms) => ms.forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
-const CIN = new THREE.Color(0xe08c12), COUT = new THREE.Color(0x8a1f1a), CB0 = new THREE.Color(0x5a2018), CB1 = new THREE.Color(0xb06a1c), CFL = new THREE.Color(0xf5a623);
-const sig = (c, k) => COL.setRGB(.87, .77, .69).lerp(c, clamp(k / 1.5));
+const CIN = new THREE.Color(0xffb640), COUT = new THREE.Color(0xc98f4e), CB0 = new THREE.Color(0x2a0a08), CB1 = new THREE.Color(0x9a5a1c), CFL = new THREE.Color(0xffd993);
 function polyAt(P, u) {
   let L = 0; const ls = [];
   for (let i = 1; i < P.length; i++) { const l = P[i].distanceTo(P[i - 1]); ls.push(l); L += l; }
@@ -186,7 +185,7 @@ function atomLayer(n, parent, glowing = false) {
   const pos = A(3), col = A(3), sz = A(1), al = A(1), rg = A(1);
   g.setAttribute('position', pos); g.setAttribute('aCol', col); g.setAttribute('aSize', sz); g.setAttribute('aAlpha', al); g.setAttribute('aRing', rg);
   const mat = new THREE.ShaderMaterial({ uniforms: { uPx: UPX, uOp: { value: 1 }, uAdd: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: glowing ? 1 : 0 } },
-    vertexShader: ATOM_VS, fragmentShader: ATOM_FS, transparent: glowing, depthWrite: !glowing, depthTest: !glowing, blending: THREE.NormalBlending });
+    vertexShader: ATOM_VS, fragmentShader: ATOM_FS, transparent: glowing, depthWrite: !glowing, depthTest: !glowing, blending: glowing ? THREE.AdditiveBlending : THREE.NormalBlending });
   const P = new THREE.Points(g, mat); P.frustumCulled = false; P.renderOrder = glowing ? 6 : 1; P.onBeforeRender = () => { mat.uniforms.uOp.value = mat.opacity; }; parent.add(P);
   let i = 0;
   return {
@@ -202,8 +201,8 @@ function atomLayer(n, parent, glowing = false) {
 // and the vacancies they leave behind line up into a conducting filament, bottom first.
 function buildMem() {
   const g = new THREE.Group(), R = rng(31), cut = (x, z) => x > 1e-6 && z > 1e-6;
-  const C_TE = new THREE.Color(0xee9a22), C_BE = new THREE.Color(0xd98920), C_HF = new THREE.Color(0x7e1f1c), C_OX = new THREE.Color(0xe6cdb4);
-  const C_ION = new THREE.Color(0x8a1a14), C_VAC = new THREE.Color(0xf0a020), C_RES = new THREE.Color(0xa0522d), C_EL = new THREE.Color(0xe08408).multiplyScalar(1.5);
+  const C_TE = new THREE.Color(0xee9a22), C_BE = new THREE.Color(0xd98920), C_HF = new THREE.Color(0x8c3b34), C_OX = new THREE.Color(0xe6cdb4);
+  const C_ION = new THREE.Color(0xfff2dc), C_VAC = new THREE.Color(0xffd68a), C_RES = new THREE.Color(0xf0dcc4), C_EL = new THREE.Color(0xffb43a).multiplyScalar(1.5);
   // a block of lattice sites; vis = the site has a neighbour outside the block, so it can be seen
   function block(y0, y1, a, jit, f) {
     const nx = Math.round(1 / a), ny = Math.round((y1 - y0) / a), X = i => -.5 + i / nx, Y = j => y0 + (y1 - y0) * j / ny;
@@ -267,22 +266,22 @@ function buildXbar() {
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) sum[j] += v[i] * WG[i * n + j];
       const smax = Math.max(...sum);
       for (let i = 0; i < n; i++) {
-        put(ib, i, -5.3, .3 + .45 * v[i], X0 + i, .22 * vis, (.9 * v[i] + .01) * vis, .22 * vis); ib.setColorAt(i, sig(CIN, .6 + 1.6 * v[i]));
+        put(ib, i, -5.3, .3 + .45 * v[i], X0 + i, .22 * vis, (.9 * v[i] + .01) * vis, .22 * vis); ib.setColorAt(i, COL.copy(CIN).multiplyScalar(.6 + 1.6 * v[i]));
         for (let k = 0; k < 2; k++) {
           const u = frac(tt * .28 + i * .05 + k / 2), x = lerp(-5, 4.5, u);
-          put(pin, i * 2 + k, x, 0, X0 + i, .1 * vis, .1 * vis, .1 * vis); pin.setColorAt(i * 2 + k, sig(CIN, .3 + 2.6 * v[i]));
+          put(pin, i * 2 + k, x, 0, X0 + i, .1 * vis, .1 * vis, .1 * vis); pin.setColorAt(i * 2 + k, COL.copy(CIN).multiplyScalar(.3 + 2.6 * v[i]));
           for (let j = 0; j < n; j++) act[i * n + j] += v[i] * Math.exp(-(((x - (X0 + j)) / .45) ** 2));
         }
       }
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const k = i * n + j, a = clamp(act[k] * WG[k] * 1.4);
         put(cell, k, X0 + j, .25, X0 + i, ...(hidden && i === I0 && j === J0 ? [0, 0, 0] : [.3, .3, .3]));
-        cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar(.25 + .75 * vis));
+        cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
       }
       for (let j = 0; j < n; j++) {
         const s = sum[j] / smax;
-        put(ob, j, X0 + j, .65 + .5 * s, 5.3, .22 * vis, (s + .01) * vis, .22 * vis); ob.setColorAt(j, sig(COUT, .5 + 1.8 * s));
-        for (let k = 0; k < 2; k++) { const u = frac(tt * .28 + j * .05 + k / 2 + .3); put(pout, j * 2 + k, X0 + j, .5, lerp(-4.5, 5.1, u), .1 * vis, .1 * vis, .1 * vis); pout.setColorAt(j * 2 + k, sig(COUT, .25 + 2.6 * s * s)); }
+        put(ob, j, X0 + j, .65 + .5 * s, 5.3, .22 * vis, (s + .01) * vis, .22 * vis); ob.setColorAt(j, COL.copy(COUT).multiplyScalar(.5 + 1.8 * s));
+        for (let k = 0; k < 2; k++) { const u = frac(tt * .28 + j * .05 + k / 2 + .3); put(pout, j * 2 + k, X0 + j, .5, lerp(-4.5, 5.1, u), .1 * vis, .1 * vis, .1 * vis); pout.setColorAt(j * 2 + k, COL.copy(COUT).multiplyScalar(.25 + 2.6 * s * s)); }
       }
       dirty(cell, ib, ob, pin, pout);
     },
@@ -343,7 +342,7 @@ function buildChipTop() {
         for (let i = 0; i < n; i++) {
           put(wl, t * n + i, tx, 2.0, tz - 1.75 + i * TP, 4.5 * sc, .06 * sc, .08 * sc); put(bl, t * n + i, tx - 1.75 + i * TP, 2.25, tz, .08 * sc, .06 * sc, 4.5 * sc);
           const u = frac(tt * .2 + i * .045 + t * .11), p = polyAt(UP[t * n + i], u);
-          put(pin, t * n + i, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pin.setColorAt(t * n + i, sig(CIN, .3 + 2.4 * v[i]));
+          put(pin, t * n + i, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pin.setColorAt(t * n + i, COL.copy(CIN).multiplyScalar(.3 + 2.4 * v[i]));
           if (p.y > 1.9) for (let j = 0; j < n; j++) act[i * n + j] += v[i] * Math.exp(-(((p.x - (tx - 1.75 + j * TP)) / .3) ** 2));
           for (let j = 0; j < n; j++) sum[j] += v[i] * WG[(t * n + i) * n + j];
         }
@@ -351,9 +350,9 @@ function buildChipTop() {
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
           const k = (t * n + i) * n + j, a = clamp(act[i * n + j] * WG[k] * 1.4);
           put(cell, k, tx - 1.75 + j * TP, 2.125, tz - 1.75 + i * TP, .15 * sc, .15 * sc, .15 * sc);
-          cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar(.25 + .75 * vis));
+          cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
         }
-        for (let j = 0; j < n; j++) { const u = frac(tt * .2 + j * .05 + t * .13 + .3), p = polyAt(DN[t * n + j], u), s = sum[j] / smax; put(pout, t * n + j, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pout.setColorAt(t * n + j, sig(COUT, .25 + 2.4 * s * s)); }
+        for (let j = 0; j < n; j++) { const u = frac(tt * .2 + j * .05 + t * .13 + .3), p = polyAt(DN[t * n + j], u), s = sum[j] / smax; put(pout, t * n + j, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pout.setColorAt(t * n + j, COL.copy(COUT).multiplyScalar(.25 + 2.4 * s * s)); }
       });
       // spike packets hopping between tiles along the channels
       for (let k = 0; k < NPK; k++) {
@@ -501,7 +500,7 @@ function buildPkg() {
         for (let k = 0; k < 16; k++) { const a = k % 4, b = Math.floor(k / 4), e = Math.floor(tt * 1.5), f = frac(tt * 1.5), on = lerp(hash(d * 16 + k, e), hash(d * 16 + k, e + 1), ss(f)), sc = hidden && d === 0 ? 0 : vis;
           put(tileGlow, d * 16 + k, x - 1.65 + a * 1.1, YD + DT + .004, z - 1.65 + b * 1.1, .55 * sc, .004, .55 * sc); tileGlow.setColorAt(d * 16 + k, COL.copy(CB1).lerp(CFL, on).multiplyScalar(.5 * Math.pow(on, 2))); }
       });
-      for (let k = 0; k < NPK; k++) { const L = LANES[(k * 7) % LANES.length], u = frac(tt * .5 + k * .29), back = k % 2, p = V.lerpVectors(L[back ? 1 : 0], L[back ? 0 : 1], u); put(pk, k, p.x, p.y + .02, p.z, .04 * vis, .04 * vis, .04 * vis); pk.setColorAt(k, sig(back ? COUT : CIN, 2 * Math.sin(Math.PI * u))); }
+      for (let k = 0; k < NPK; k++) { const L = LANES[(k * 7) % LANES.length], u = frac(tt * .5 + k * .29), back = k % 2, p = V.lerpVectors(L[back ? 1 : 0], L[back ? 0 : 1], u); put(pk, k, p.x, p.y + .02, p.z, .04 * vis, .04 * vis, .04 * vis); pk.setColorAt(k, COL.copy(back ? COUT : CIN).multiplyScalar(2 * Math.sin(Math.PI * u))); }
       dirty(pk, tileGlow);
     },
   };
@@ -549,8 +548,16 @@ function buildPeople() {
   const ground = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.2, 0, 0), new THREE.Vector3(3.2, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .2 }));
   const MA = new THREE.Vector3(hax + .13, hay + .17, 0), MB = new THREE.Vector3(hbx - .13, hby + .17, 0);      // 12/17 user: from head to head, not mouth to mouth
   const say = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(41)].map((_, i) => new THREE.Vector3(lerp(MA.x, MB.x, i / 40), lerp(MA.y, MB.y, i / 40) + .2 * Math.sin(Math.PI * i / 40), -.01))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .8 })); g.add(say);
+  const arcs = [[.03, .21, .3, .5], [-.07, .2, .42, .34], [.2, .07, .09, .45]].map(([dx, dy, h, op]) => { const A = new THREE.Vector3(hax + dx, hay + dy, 0), B = new THREE.Vector3(hbx - dx, hby + dy, 0), at = s => new THREE.Vector3(lerp(A.x, B.x, s), lerp(A.y, B.y, s) + h * Math.sin(Math.PI * s), -.01);
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(49)].map((_, i) => at(i / 48))), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: op })); g.add(l); return { at, l }; });
+  const bead = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(6)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); bead.frustumCulled = false; g.add(bead);
+  bead.onBeforeRender = () => { const t = performance.now() / 1000, P = bead.geometry.attributes.position; arcs.forEach((a, i) => { for (let k = 0; k < 2; k++) { let s = (t * (.16 + .05 * i) + k * .5 + i * .23) % 1; if (i % 2) s = 1 - s; const p = a.at(s); P.setXYZ(i * 2 + k, p.x, p.y, 0); } }); P.needsUpdate = true; };
+  const web = []; { const r7 = rng(7), mid = (hax + hbx) / 2, N = []; for (let k = 0; k < 6000 && N.length < 170; k++) { const p = new THREE.Vector3(mid + (r7() * 2 - 1) * 4.4, hay - .7 + (r7() * 2 - 1) * 2.4, -.6); if (N.every(q => q.distanceTo(p) > .4)) N.push(p); }
+    const E = []; N.forEach(p => { const o = N.map((q, j) => [q.distanceTo(p), j]).sort((a, b) => a[0] - b[0]); for (let m = 1; m <= 2; m++) if (o[m][0] < .95) E.push(p, N[o[m][1]]); });
+    const L = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(E), new THREE.LineBasicMaterial({ color: 0x500000, transparent: true, opacity: .15 })); L.renderOrder = -3; g.add(L);
+    const D = new THREE.Points(new THREE.BufferGeometry().setFromPoints(N), new THREE.PointsMaterial({ size: 6 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .05, color: 0xd08a1e, transparent: true, opacity: .75 })); D.frustumCulled = false; D.renderOrder = -3; g.add(D); web.push(L.material, D.material, bead.material, ...arcs.map(a => a.l.material)); }
   const sp = new THREE.Points(new THREE.BufferGeometry().setFromPoints([...Array(41)].map(() => new THREE.Vector3())), new THREE.PointsMaterial({ size: 7 * PXR, sizeAttenuation: false, map: dotTex, alphaTest: .3, color: 0xd08a1e, transparent: true })); sp.frustumCulled = false; g.add(sp);
-  const LC = new THREE.Color(), LDIM = new THREE.Color(0xcfae98), LBR = new THREE.Color(0xc8821a), LINK = new THREE.Color(0xb9701f);
+  const LC = new THREE.Color(), LDIM = new THREE.Color(0x8a4a1c), LBR = new THREE.Color(0xffc65a), LINK = new THREE.Color(0xb9701f);
   return {
     g, view: { t: [(hax + hbx) / 2 + .1, hay - .62, 0], d: 5.6, az: 0, el: .03 }, anchor: [hbx, hby + .012, 0], r: .2 / 22,
     hide(h) { chipSlot.visible = !h; },
@@ -570,7 +577,7 @@ function buildPeople() {
       lg.attributes.color.needsUpdate = true;
       const P = sp.geometry.attributes.position, dirn = Math.floor(tt * .25) % 2, from = dirn ? MB : MA, to = dirn ? MA : MB;
       for (let i = 0; i <= 40; i++) { const s = i / 40, y = lerp(from.y, to.y, s) + .2 * Math.sin(Math.PI * s), wv = Math.max(0, Math.sin(6.2832 * (s * 2.2 - tt * .9))); P.setXYZ(i, lerp(from.x, to.x, s), wv > .72 ? y : -99, 0); }
-      P.needsUpdate = true; sp.material.opacity = wht * (end ? 1 : 1 - this.fadeA); say.material.opacity *= sp.material.opacity; figA.opacity *= 1 - this.fadeA; figB.opacity *= 1 - this.fadeB;
+      P.needsUpdate = true; sp.material.opacity = wht * (end ? 1 : 1 - this.fadeA); say.material.opacity *= sp.material.opacity; for (const m of web) m.opacity *= sp.material.opacity; figA.opacity *= 1 - this.fadeA; figB.opacity *= 1 - this.fadeB;
     },
   };
 }
@@ -1024,7 +1031,7 @@ function drawGraphs(aS, aG, aM, sS, sM) {
     oPanel(L, 76, PW, 150, aM, 'VOLTAGE PULSES  ·  SAME FOUR EVENTS');
     const pts = [[gx(0), 200]];
     for (let j = 0; j < 4; j++) { if (sM < j + .05) break; const e = Math.min(sM, j + .85); pts.push([gx(j + .05), 200], [gx(j + .05), 130], [gx(e), 130]); if (sM >= j + .85) pts.push([gx(j + .85), 200]); }
-    pts.push([gx(Math.min(4, sM)), pts[pts.length - 1][1]]); path(pts, 1.6, `rgba(176,104,14,${aM})`);
+    pts.push([gx(Math.min(4, sM)), pts[pts.length - 1][1]]); path(pts, 1.6, `rgba(240,168,48,${aM})`);
   }
   if (aG > .003) {
     oPanel(L, 240, PW, 132, aG, 'CONNECTION STRENGTH');
@@ -1032,7 +1039,7 @@ function drawGraphs(aS, aG, aM, sS, sM) {
     for (let j = 1; j <= 4; j++) oT(String(j), gx(j - .5), 366, ink(aG * .5), 0, 'center');
     const bio = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sS) break; bio.push([gx(s), gy(gBio(s))]); } if (bio.length > 1) path(bio, 2, ink(aG * (aM > 0 ? .5 : 1)));
     oT('synapse · receptors', L + 10, 284, ink(aG * (aM > 0 ? .6 : 1)));
-    if (sM > 0 && aM > 0) { const mem = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sM) break; mem.push([gx(s), gy(gMem(s))]); } if (mem.length > 1) path(mem, 2, `rgba(176,104,14,${aM})`); oT('memristor · filament', L + 10, 300, `rgba(176,104,14,${aM})`); }
+    if (sM > 0 && aM > 0) { const mem = []; for (let i = 0; i <= 160; i++) { const s = 4 * i / 160; if (s > sM) break; mem.push([gx(s), gy(gMem(s))]); } if (mem.length > 1) path(mem, 2, `rgba(240,168,48,${aM})`); oT('memristor · filament', L + 10, 300, `rgba(240,168,48,${aM})`); }
   }
   O.restore();
 }
@@ -1145,16 +1152,22 @@ function frameAt(q, tt, loopT = null) {
   // paper and darkness
   const dk = T.dark(s); LP.white = 1 - dk;
   if (EMBED && Math.abs(dk - sentDk) > .004) { sentDk = dk; parent.postMessage({ nm: 'dark', v: dk }, '*'); }
-  scene.background.copy(dk > .5 ? DARK : WHITE); scene.fog.color.copy(scene.background); scene.fog.density = dk * .35 / d;
-  bloom.strength = .42 * dk; hemi.intensity = lerp(.95, .85, dk); key.intensity = lerp(.85, 1.5, dk);
+  scene.background.copy(WHITE).lerp(DARK, dk); scene.fog.color.copy(scene.background); scene.fog.density = dk * .9 / d;
+  bloom.strength = .8 * dk; hemi.intensity = lerp(.95, .5, dk); key.intensity = lerp(.85, 1.2, dk);
   const rs = document.documentElement.style;
+  rs.setProperty('--bg', mixHex(0xf3e7e1, 0x0a0605, dk)); rs.setProperty('--text', mixHex(0x2a1716, 0xf1e6da, dk)); rs.setProperty('--mute', mixHex(0x7d5a55, 0xb09a8c, dk)); rs.setProperty('--acc', mixHex(0x500000, 0xf0b040, dk)); rs.setProperty('--lab', mixHex(0x5f3832, 0xd8c8ba, dk));
+  INK = [Math.round(lerp(80, 244, dk)), Math.round(lerp(0, 232, dk)), Math.round(lerp(0, 216, dk))]; PAPER = [Math.round(lerp(243, 10, dk)), Math.round(lerp(231, 6, dk)), Math.round(lerp(225, 5, dk))]; rs.setProperty('--labbg', `rgba(${PAPER[0]},${PAPER[1]},${PAPER[2]},.8)`);
   o.update(tt, T.swap ? 1 : seg(1 - s, .5, .8)); inn.update(tt, 1);
-  renderer.render(scene, camera);
+  if (dk > .5) composer.render(); else renderer.render(scene, camera);
   // labels of the level that fills the screen
   let li = 0;
   const show = (Lv, al, sc, off) => { if (al <= .02) return; for (const [txt, p] of Lv.labels) { const v = new THREE.Vector3(off[0] + sc * p[0], off[1] + sc * p[1], off[2] + sc * p[2]).project(camera); const e = labelEl(li++); e.innerHTML = txt + '<i></i>'; e.style.left = ((v.x + 1) / 2 * W) + 'px'; e.style.top = ((1 - v.y) / 2 * H) + 'px'; e.style.opacity = v.z < 1 ? al : 0; } };
   show(o, 1 - seg(s, .15, .4), 1, [0, 0, 0]); show(inn, seg(s, .6, .85), r, a);
   for (let k = li; k < labPool.length; k++) labPool[k].style.opacity = 0;
+  { const B = []; for (let k = 0; k < li; k++) { const e = labPool[k], ln = e.lastChild; if (+e.style.opacity < .03) continue;
+      const w = e.offsetWidth, tb = e.offsetHeight - 18, x = parseFloat(e.style.left), y = parseFloat(e.style.top), x1 = w + 12 > W ? W / 2 : clamp(x, w / 2 + 6, W - w / 2 - 6); let up = 0, n = 0;
+      while (n++ < 10 && B.some(b => Math.abs(b[0] - x1) < (b[2] + w) / 2 + 6 && Math.abs(b[1] - (y - up)) < Math.max(b[3], tb) + 3)) up += tb + 4;
+      B.push([x1, y - up, w, tb]); e.style.left = x1 + 'px'; ln.style.height = (14 + up) + 'px'; ln.style.transform = `translateX(${x - x1}px)`; } }
   // insets
   O.clearRect(0, 0, W, H);
   const io = tk === 'PB' ? seg(s, .55, .85) : tk === 'BN' ? 1 - seg(s, .05, .3) : 0;

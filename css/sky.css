@@ -26,7 +26,6 @@ body[data-p=about] .story{display:block}
 .say{position:absolute;z-index:2;left:max(20px,3.4vw)}
 .s1{bottom:9svh;max-width:min(60vw,900px)}
 .s1 h1{font:340 clamp(40px,min(5.5vw,9.6svh),92px)/1.06 "Source Serif 4",Georgia,serif;letter-spacing:-.025em;margin:0;text-wrap:balance}
-.s1 h1 i{font:400 1.24em/.7 "Pinyon Script",cursive;letter-spacing:0;padding:0 0 0 .04em;margin-right:-.07em}
 .s1 p{font-size:19px;line-height:1.5;margin:22px 0 0;color:var(--text)}
 .s2,.s3,.s4,.s5{top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:min(31vw,440px)}
 .s2,.s3,.s4,.s5{opacity:0;visibility:hidden}
@@ -170,3 +169,9 @@ body[data-p=about] main{padding-top:0}
 .fbar button,.lbar button{min-height:32px;padding:4px 12px}
 .pub .tg,.pub .y span,.name small,.vision .vm .y{font-size:12px;letter-spacing:.04em}
 .update,.dl{border-radius:3px}
+
+/* 12/17: the 3D view fits under the fixed menu; from the memristor on it is dark, and so is the menu above it */
+.nm-frame{height:calc(100svh - 74px);scroll-margin-top:74px}
+body.dk .bar::before{background:linear-gradient(#0a0605 62%,transparent)}
+body.dk .bar a{color:#f1e6da}
+@media (max-width:900px){.nm-frame{height:calc(100svh - 88px);scroll-margin-top:88px}body.dk .bar::before{background:linear-gradient(#0a0605 84%,transparent)}}

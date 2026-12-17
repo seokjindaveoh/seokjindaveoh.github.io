@@ -82,10 +82,17 @@
 
   /* ---------- the player ---------- */
   let stop = 0, cur = 0, leg = -1, dir = 1, u = 0, rate = 1, wait = 0, hum = 0, t0 = 0, on = false, seen = true, K = 1, ended = 0;
+  let down = -1;
   const playing = () => leg >= 0, posOf = (l, e) => { const s = e * l.sec; for (const [a, b, f, h] of l.m) if (s <= b) return f + (h - f) * clamp((s - a) / (b - a)); return l.m[l.m.length - 1][3]; };
   function draw() {
     const i = near(cur); if (i < 0) return; const S = CUT[kind].stage, [w, h] = S.size, m = !playing() && hi[stop]?.ok ? hi[stop] : bm.get(i), W = cv.width, H = cv.height; K = Math.max(W / w, H / h);
-    g.setTransform(K, 0, 0, K, (W - w * K) / 2, (H - h * K) * (kind === 'tall' ? .8 : .5)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(m, 0, 0, w, h);
+    let oy = (H - h * K) * (kind === 'tall' ? .8 : .5);
+    if (kind === 'tall') {                                          // 12/17: on a short phone screen the picture moves down, out from under the words
+      const k = playing() ? (dir > 0 ? leg + 1 : leg) : stop, el = $('.s' + (k + 1)), top = [318, 385, 385, 0, 352][k], need = top ? Math.max(0, (el.offsetTop + el.offsetHeight + 12) * W / cv.clientWidth - (oy + top * K)) : 0;
+      down = down < 0 ? need : down + (need - down) * .14; if (Math.abs(need - down) < .5) down = need; oy += down;
+      if (down > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#f3e7e1'; g.fillRect(0, 0, W, Math.ceil(oy) + 2); }
+    }
+    g.setTransform(K, 0, 0, K, (W - w * K) / 2, oy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(m, 0, 0, w, h);
     if (A > 0 && bm.get(rest[stop]) && Math.abs(cur - rest[stop]) < (playing() ? 6 : .5)) { [() => thread(S.thread0, hum), () => net(S, hum), () => thread(S.thread2, hum), () => loop(S, 'loop', hum, 3.2), () => loop(S, 'fil', hum, 2.2, true)][stop](); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
@@ -148,4 +155,6 @@
   const open = () => { over(); if (story.offsetHeight && !cap && !im[0]) { load(false); sharpen(); } size(); };        // nothing is fetched while another page is open
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; kick(); }).observe(story);
   document.addEventListener('visibilitychange', kick); addEventListener('resize', size); addEventListener('hashchange', () => setTimeout(open)); mark(); open();
+  const home = () => { if (/^#?(home)?$/.test(location.hash)) jump(0); };                                // the name in the menu: the film from its first scene
+  addEventListener('hashchange', home); document.querySelector('.bar a').addEventListener('click', home);
 })();
