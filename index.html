@@ -231,6 +231,7 @@
 </style>
 <link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/sky.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="cb099705-4f19-4dee-832a-494b06ff9a68" data-auto-track="false" data-domains="seokjindaveoh.github.io"></script>
 </head>
 <body data-p="about">
 <div class="story">
@@ -412,10 +413,13 @@
 <script>
   const frame = document.querySelector('.nm-frame iframe');
   const mark = k => document.querySelectorAll('.bar nav a').forEach(a => a.getAttribute('href') === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  let sent = '';
   const show = () => {
     const p = (location.hash || '#home').slice(1), id = document.getElementById('page-' + p) ? p : 'about';
     document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'page-' + id));
     document.body.dataset.p = id; mark(id);
+    const url = p === 'home' ? '/' : '/' + (p === 'contact' ? 'contact' : id), send = () => window.umami && url !== sent && (sent = url, umami.track(q => ({ ...q, url, title: document.title })));
+    if (window.umami) send(); else addEventListener('load', send, { once: true });
     // 12/17 user: the name starts the film from its first scene, About goes straight to the part under the film
     if (p === 'contact') document.getElementById('contact').scrollIntoView(); else scrollTo(0, p === 'about' ? document.querySelector('.story').offsetHeight : 0);
   };
