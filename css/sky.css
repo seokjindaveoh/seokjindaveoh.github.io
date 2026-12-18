@@ -180,3 +180,7 @@ body.dk .bar a{color:#f1e6da}
 
 /* 12/17 user: a phone browser in dark mode recoloured the page by itself (words light on the light film, maroon engravings on a dark ground: unreadable). The page keeps its own colours */
 :root{color-scheme:only light}
+/* a browser that darkens pages by itself (Samsung Internet) turns words light and leaves the film light: the words over the film carry the paper with them. On the paper it does not show */
+.s1 h1,.s1 p,.s2 h2,.s2 p,.s3 h2,.s3 p,.s5 h2,.s5 p{width:fit-content;background:var(--ground);box-shadow:0 0 0 5px var(--ground)}
+.steps{background:rgba(243,231,225,.86)}.next{background:rgba(243,231,225,.86);border-radius:22px}
+.onfilm .bar a{background:var(--ground);box-shadow:0 0 0 4px var(--ground)}
