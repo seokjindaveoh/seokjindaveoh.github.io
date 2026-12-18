@@ -177,3 +177,6 @@ body.dk .bar::before{background:#0a0605;opacity:1}
 body.dk .bar a{transition:color .4s ease}
 body.dk .bar a{color:#f1e6da}
 @media (max-width:900px){.nm-frame{height:calc(100svh - 88px);scroll-margin-top:88px}}
+
+/* 12/17 user: a phone browser in dark mode recoloured the page by itself (words light on the light film, maroon engravings on a dark ground: unreadable). The page keeps its own colours */
+:root{color-scheme:only light}
