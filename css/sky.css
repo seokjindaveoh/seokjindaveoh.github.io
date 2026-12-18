@@ -180,8 +180,3 @@ body.dk .bar a{color:#f1e6da}
 
 /* 12/17 user: a phone browser in dark mode recoloured the page by itself (words light on the light film, maroon engravings on a dark ground: unreadable). The page keeps its own colours */
 :root{color-scheme:only light}
-/* 12/17 user (Samsung Internet, dark mode): the words over the film are drawn into the film (js/film.js); the page's own copies stay for readers and search, unseen */
-.ct .say :is(h1,h2,p){opacity:0}
-.ct .s4::before,.ct .sky-stage::after{visibility:hidden}
-.onfilm .bar::before{opacity:1}
-.steps{background:rgba(243,231,225,.86)}.next{background:rgba(243,231,225,.86);border-radius:22px}
