@@ -1152,7 +1152,7 @@ function frameAt(q, tt, loopT = null) {
   const dk = T.dark(s); LP.white = 1 - dk;
   if (EMBED && Math.abs(dk - sentDk) > .004) { sentDk = dk; parent.postMessage({ nm: 'dark', v: dk }, '*'); }
   scene.background.copy(WHITE).lerp(DARK, dk); scene.fog.color.copy(scene.background); scene.fog.density = dk * .9 / d;
-  bloom.strength = .8 * dk; hemi.intensity = lerp(.95, .5, dk); key.intensity = lerp(.85, 1.2, dk);
+  bloom.strength = .8 * dk; hemi.intensity = lerp(.95, 1.7, dk); key.intensity = lerp(.85, 2.3, dk); hemi.groundColor.setRGB(lerp(.03, .3, dk), lerp(.03, .22, dk), lerp(.04, .17, dk));
   const rs = document.documentElement.style;
   rs.setProperty('--bg', mixHex(0xf3e7e1, 0x0a0605, dk)); rs.setProperty('--text', mixHex(0x2a1716, 0xf1e6da, dk)); rs.setProperty('--mute', mixHex(0x7d5a55, 0xb09a8c, dk)); rs.setProperty('--acc', mixHex(0x500000, 0xf0b040, dk)); rs.setProperty('--lab', mixHex(0x5f3832, 0xd8c8ba, dk));
   INK = [Math.round(lerp(80, 244, dk)), Math.round(lerp(0, 232, dk)), Math.round(lerp(0, 216, dk))]; PAPER = [Math.round(lerp(243, 10, dk)), Math.round(lerp(231, 6, dk)), Math.round(lerp(225, 5, dk))]; rs.setProperty('--labbg', `rgba(${PAPER[0]},${PAPER[1]},${PAPER[2]},.8)`);
