@@ -14,7 +14,7 @@
   const ease = u => { const r = .16, v = 1 / (1 - r); return u < r ? v * u * u / (2 * r) : u > 1 - r ? 1 - v * (1 - u) ** 2 / (2 * r) : v * (u - r / 2); };   // soft start and stop, even speed between
   const pick = () => innerWidth / innerHeight < .8 ? 'tall' : 'wide', src = (k, i) => `film/${k}/a/${String(i).padStart(3, '0')}.avif`, fine = (k, s) => `film/${k}/rest/${s}.webp`;
   const $ = s => document.querySelector(s), story = $('.story'), top = document.documentElement, cv = story.querySelector('canvas'), g = cv.getContext('2d');
-  let kind = pick();
+  let kind = pick(), ever = false, bad = 0;                          // ever: a frame has been unpacked, so the browser can; bad: failures in a row
   let start, n, im, todo, cap, busy, legs, rest, hi = [], bm, jobs = 0;                   // rest[i] = the frame scene i stops on
   const at = (k, f) => { const [s, c] = start[k]; return s + f * (c - 1); };
   function cut() {
@@ -26,7 +26,7 @@
   }
   let few = cut();
 
-  let old = false; try { old = sessionStorage.still === '1'; } catch {}                    // a browser that cannot open the frames (AVIF) gets the still scenes
+  let old = false; try { old = sessionStorage.noavif === '1'; } catch {}                    // a browser that cannot open the frames (AVIF) gets the still scenes
   if (old) {    // still scenes, one under the other. The film itself always plays (12/17 user decision: no button to start it, whatever the system's animation setting)
     document.documentElement.classList.add('still'); const stage = story.querySelector('.sky-stage');
     stage.querySelectorAll('canvas,.poster,.steps,.next').forEach(e => e.remove());
@@ -53,8 +53,10 @@
       if (stop === 3) spin('loop', 3.2, 9); if (stop === 4) spin('fil', 2.2, 7); for (let d = 1; d < 9; d++) add(c + d); for (let d = 1; d < 5; d++) add(c - d);
     }
     for (const [i, b] of bm) if (b && !L.includes(i) && Math.abs(i - c) > 3) { b.close(); bm.delete(i); }
-    for (const i of L) { if (jobs >= 4) break; if (bm.has(i) || !im[i]) continue; const k = kind, M = bm; M.set(i, null); jobs++; createImageBitmap(im[i]).then(b => { jobs--; if (k === kind && M === bm) { M.set(i, b); kick(); } else b.close(); }, () => { jobs--; if (!old && ![...bm.values()].some(Boolean)) { try { sessionStorage.still = '1'; location.reload(); } catch {} } }); }
+    for (const i of L) { if (jobs >= 4) break; if (bm.has(i) || !im[i]) continue; const k = kind, M = bm; M.set(i, null); jobs++; createImageBitmap(im[i]).then(b => { jobs--; ever = true; bad = 0; if (k === kind && M === bm) { M.set(i, b); kick(); } else b.close(); }, () => { jobs--; bad++; setTimeout(() => { M.delete(i); kick(); }, Math.min(2000, 150 * bad)); if (!ever && bad === 4) unable(im[i]); }); }
   }
+  /* 12/22 user: after the 3D view a phone short of memory failed on a few frames and was taken for a browser without AVIF: the still scenes, the weaver twice, no more turning */
+  function unable(b) { if (!b) return; const m = new Image, url = URL.createObjectURL(b), done = () => URL.revokeObjectURL(url); m.onload = () => { ever = true; done(); }; m.onerror = () => { done(); if (!ever) try { sessionStorage.noavif = '1'; location.reload(); } catch {} }; m.src = url; }
   const near = f => { f = Math.round(f); let b = -1; for (const [i, p] of bm) if (p && (b < 0 || Math.abs(i - f) < Math.abs(b - f))) b = i; return b; };
 
   /* ---------- signals at rest ---------- */
@@ -85,7 +87,8 @@
   let down = -1;
   const playing = () => leg >= 0, posOf = (l, e) => { const s = e * l.sec; for (const [a, b, f, h] of l.m) if (s <= b) return f + (h - f) * clamp((s - a) / (b - a)); return l.m[l.m.length - 1][3]; };
   function draw() {
-    const i = near(cur); if (i < 0) return; const S = CUT[kind].stage, [w, h] = S.size, m = !playing() && hi[stop]?.ok ? hi[stop] : bm.get(i), W = cv.width, H = cv.height; K = Math.max(W / w, H / h);
+    if (!cv.clientWidth) { down = -1; return; }                    // 12/22 user: another page is open, there is no size to divide by. It left the picture small in the corner, over the poster: two weavers
+    const i = near(cur), still = !playing() && hi[stop]?.ok; if (i < 0 && !still) return; const S = CUT[kind].stage, [w, h] = S.size, m = still ? hi[stop] : bm.get(i), W = cv.width, H = cv.height; K = Math.max(W / w, H / h);
     let oy = (H - h * K) * (kind === 'tall' ? .8 : .5);
     if (kind === 'tall') {                                          // 12/17: on a short phone screen the picture moves down, out from under the words
       const k = playing() ? (dir > 0 ? leg + 1 : leg) : stop, el = $('.s' + (k + 1)), top = [318, 385, 385, 0, 352][k], need = top ? Math.max(0, (el.offsetTop + el.offsetHeight + 12) * W / cv.clientWidth - (oy + top * K)) : 0;
@@ -145,7 +148,7 @@
   });
   dots.forEach((b, i) => b.addEventListener('click', () => { scrollTo(0, 0); jump(i); }));
   next.addEventListener('click', () => !playing() && stop === LAST ? scrollTo({ top: story.offsetHeight, behavior: 'smooth' }) : go(1));
-  addEventListener('scroll', () => { if (story.offsetHeight && scrollY >= story.offsetHeight && (playing() || stop !== LAST)) { leg = -1; stop = LAST; cur = rest[LAST]; load(true); mark(); } over(); }, { passive: true });   // passed by: coming back up starts from the last scene
+  addEventListener('scroll', () => { if (story.offsetHeight && scrollY >= story.offsetHeight && (playing() || stop !== LAST)) { leg = -1; stop = LAST; cur = rest[LAST]; const c = cur; todo.sort((a, b) => Math.abs(a - c) - Math.abs(b - c)); load(true); mark(); sharpen(); } over(); }, { passive: true });   // passed by: coming back up starts from the last scene
 
   const size = () => {
     const k = pick(); if (k !== kind) { const all = cap === Infinity; kind = k; hi = []; few = cut(); leg = -1; cur = rest[stop]; todo = [rest[stop], ...todo.filter(x => x !== rest[stop])]; if (story.offsetHeight) load(all); }

@@ -72,13 +72,17 @@
     #nav .minor{display:none}
     #nav .st::after{content:"";position:absolute;inset:-11px}
     #navh{right:14px;bottom:auto;top:64px;font-size:9px}
-    .cap{left:14px;right:64px;bottom:16px;max-width:none}
+    .cap{left:14px;right:84px;bottom:16px;max-width:none}
     .cap .n{font-size:11px}
     .cap h2{font-size:28px;margin:4px 0 6px}
     .cap p{font-size:11.5px;line-height:1.45}
     .lab{font-size:9px;letter-spacing:.08em}
     #credits{left:14px;right:14px;top:44px;max-width:none}
   }
+  .lab.num{transform:translate(-50%,-50%);width:17px;height:17px;padding:0;border-radius:50%;background:var(--acc);color:var(--bg);font:600 10.5px/17px "Inter Tight",sans-serif;letter-spacing:0;text-align:center}
+  #leg{display:flex;flex-wrap:wrap;gap:3px 12px;margin:0 0 10px;font-size:11.5px;line-height:1.4;color:var(--text)}
+  #leg span{display:flex;gap:5px}
+  #leg b{color:var(--acc);font-weight:600}
   #navh .sw{display:none}
   @media (pointer: coarse) { #navh .sw{display:inline} }
 :root{color-scheme:only light}
@@ -262,7 +266,7 @@ function buildXbar() {
   let hidden = false;
   return {
     g, view: { t: [0, .2, .3], d: 19, az: .72, el: .55 }, anchor: [X0 + J0, .25, X0 + I0], r: .3,
-    hide(h) { hidden = h; },
+    cs: 1, hide(h) { hidden = h; },
     labels: [['inputs · voltages on the rows', [-5.3, .4, -3.5]], ['weights · conductances', [3.5, .6, -3.5]], ['outputs · column currents (MAC)', [0, .7, 5.3]]],
     update(tt, vis = 1) {
       const v = inputs(tt, 0, n), act = new Float32Array(n * n), sum = new Array(n).fill(0);
@@ -278,7 +282,7 @@ function buildXbar() {
       }
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const k = i * n + j, a = clamp(act[k] * WG[k] * 1.4);
-        put(cell, k, X0 + j, .25, X0 + i, ...(hidden && i === I0 && j === J0 ? [0, 0, 0] : [.3, .3, .3]));
+        put(cell, k, X0 + j, .25, X0 + i, ...(hidden && i === I0 && j === J0 ? [0, 0, 0] : [.3 * this.cs, .3 * this.cs, .3 * this.cs]));
         cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
       }
       for (let j = 0; j < n; j++) {
@@ -294,7 +298,7 @@ function buildXbar() {
 /* ===================== level 2: a CMOS die tiled with 4x4 compute tiles ===================== */
 // one tile = an 8x8 crossbar + its own DACs (left), ADCs (front) and neuron/router block (corner); tiles talk over routing channels
 function buildChipTop() {
-  const g = new THREE.Group(), n = 8, TP = .5, TC = [-9.75, -3.25, 3.25, 9.75], DS = 30, AT = 5;   // AT: the tile the single crossbar sits in
+  const g = new THREE.Group(), n = 8, TP = .5, TC = [-9.75, -3.25, 3.25, 9.75], DS = 30, AT = 5, NL = 8, LY = l => .9 + l * TP, TOP = LY(NL - 1);   // AT: the tile the single crossbar sits in
   const die = new THREE.Mesh(new THREE.BoxGeometry(DS, 1.2, DS), new THREE.MeshStandardMaterial({ color: 0x411a0e, metalness: .5, roughness: .5 })); die.position.y = -.6; g.add(die);
   const tiles = []; for (const tz of TC) for (const tx of TC) tiles.push([tx, tz]);
   const kind = (x, z) => {
@@ -317,44 +321,49 @@ function buildChipTop() {
   g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(chl), new THREE.LineBasicMaterial({ color: 0x834d20, transparent: true, opacity: .7 })));
   const rt = inst(BOX, std(0x7a3a1a), 9, g); { let i = 0; for (const a of CH) for (const b of CH) put(rt, i++, a, .2, b, .7, .4, .7); }
   const NPK = 36, pk = inst(SPH, glow(), NPK, g), CPK = new THREE.Color(0xefcc8f);
-  const diel = new THREE.Mesh(new THREE.BoxGeometry(26.5, 1.9, 26.5), new THREE.MeshStandardMaterial({ color: 0xbe853c, transparent: true, opacity: .05, depthWrite: false })); diel.position.y = .95; g.add(diel);
-  { const e = new THREE.LineSegments(new THREE.EdgesGeometry(diel.geometry), new THREE.LineBasicMaterial({ color: 0xddab5d, transparent: true, opacity: .45 })); e.position.copy(diel.position); g.add(e); }   // the crossbar layer stacked over the CMOS
+  const cube = new THREE.Group(); g.add(cube);   // 12/22 user: the crossbars of a tile are a cube, a 3D tensor of memristors stacked over the CMOS, not one flat layer
+  { const eg = new THREE.EdgesGeometry(new THREE.BoxGeometry(4.3, 4.3, 4.3)), em = new THREE.LineBasicMaterial({ color: 0xddab5d, transparent: true, opacity: .85 }); for (const [tx, tz] of tiles) { const e = new THREE.LineSegments(eg, em); e.position.set(tx, LY(0) + 1.9, tz); cube.add(e); } }
   const m = metal(), NT = tiles.length;
-  const wl = inst(BOX, m, NT * n, g), bl = inst(BOX, m, NT * n, g), cell = inst(BOX, glow(), NT * n * n, g);
-  const via = inst(CYL, new THREE.MeshStandardMaterial({ color: 0x7b461e, metalness: .85, roughness: .4 }), NT * n * 2, g);
-  const pin = inst(SPH, glow(), NT * n, g), pout = inst(SPH, glow(), NT * n, g);
-  const WG = []; { const r = rng(61); for (let k = 0; k < NT * n * n; k++) WG.push(.12 + .88 * Math.pow(r(), 1.3)); }
-  const UP = [], DN = [];
+  const NC = n * n * NL, wl = inst(BOX, m, NT * n * NL, cube), bl = inst(BOX, m, NT * n * NL, cube), cell = inst(BOX, glow(), NT * NC, cube);
+  const via = inst(CYL, new THREE.MeshStandardMaterial({ color: 0x7b461e, metalness: .85, roughness: .4 }), NT * n * 2, cube);
+  const pin = inst(SPH, glow(), NT * n, cube), pout = inst(SPH, glow(), NT * n, cube);
+  const WG = []; { const r = rng(61); for (let k = 0; k < NT * NC; k++) WG.push(.12 + .88 * Math.pow(r(), 1.3)); }
+  const UP = [], DN = [], lay = (i, t) => (i * 5 + t * 3 + 7) % NL;   // each row and column of a tile feeds one layer
   tiles.forEach(([tx, tz], t) => {
     for (let i = 0; i < n; i++) {
       const z = tz - 1.75 + i * TP, x = tx - 1.75 + i * TP;
-      put(via, t * n * 2 + i, tx - 2.5, 1.0, z, .035, 2.0, .035); put(via, t * n * 2 + n + i, x, 1.125, tz + 2.5, .035, 2.25, .035);
-      UP.push([new THREE.Vector3(tx - 3.0, .06, z), new THREE.Vector3(tx - 2.5, .06, z), new THREE.Vector3(tx - 2.5, 2.0, z), new THREE.Vector3(tx + 2.25, 2.0, z)]);
-      DN.push([new THREE.Vector3(x, 2.25, tz - 2.25), new THREE.Vector3(x, 2.25, tz + 2.5), new THREE.Vector3(x, .06, tz + 2.5), new THREE.Vector3(x, .06, tz + 3.0)]);
+      const yi = LY(lay(i, t)), yo = yi + .25; put(via, t * n * 2 + i, tx - 2.5, yi / 2, z, .035, yi, .035); put(via, t * n * 2 + n + i, x, yo / 2, tz + 2.5, .035, yo, .035);
+      UP.push([new THREE.Vector3(tx - 3.0, .06, z), new THREE.Vector3(tx - 2.5, .06, z), new THREE.Vector3(tx - 2.5, yi, z), new THREE.Vector3(tx + 2.25, yi, z)]);
+      DN.push([new THREE.Vector3(x, yo, tz - 2.25), new THREE.Vector3(x, yo, tz + 2.5), new THREE.Vector3(x, .06, tz + 2.5), new THREE.Vector3(x, .06, tz + 3.0)]);
     }
   });
-  let hidden = false;
-  const [ax, az] = tiles[AT];
+  let hidden = false, drawn = null;
+  const [ax, az] = tiles[AT], BASE = new Float32Array(NT * NC * 3); for (let k = 0; k < NT * NC; k++) { COL.copy(CB0).lerp(CB1, .3 + 1.1 * WG[k]).toArray(BASE, k * 3); cell.setColorAt(k, COL); }
+  function build() {   // the cubes stand still: placed once, and again when the single crossbar takes the place of its tile's top layer
+    drawn = hidden;
+    tiles.forEach(([tx, tz], t) => { for (let l = 0; l < NL; l++) { const y = LY(l), sc = hidden && t === AT && l === NL - 1 ? 0 : 1, b = (t * NL + l) * n;
+      for (let i = 0; i < n; i++) { put(wl, b + i, tx, y, tz - 1.75 + i * TP, 4.3 * sc, .06 * sc, .08 * sc); put(bl, b + i, tx - 1.75 + i * TP, y + .25, tz, .08 * sc, .06 * sc, 4.3 * sc);
+        for (let j = 0; j < n; j++) put(cell, (b + i) * n + j, tx - 1.75 + j * TP, y + .125, tz - 1.75 + i * TP, .36 * sc, .36 * sc, .36 * sc); } } });
+    dirty(wl, bl);
+  }
   return {
-    g, view: { t: [0, .8, .8], d: 70, az: .72, el: .52 }, anchor: [ax, 2.0, az], r: .5,
+    g, view: { t: [0, 1.8, .8], d: 70, az: .72, el: .46 }, anchor: [ax, TOP, az], r: .5, rise(k) { cube.scale.y = k; },
     hide(h) { hidden = h; },
-    labels: [['one tile = crossbar + DACs + ADCs + neurons', [ax, 2.8, az - 3.3]], ['3D crossbar layer · stacked over the CMOS (BEOL)', [-13.25, 1.9, 6]], ['routing between tiles', [6.5, .5, 12.5]], ['CMOS die (FEOL)', [-13, .4, -13]]],
+    labels: [['one tile = crossbar cube + DACs + ADCs + neurons', [ax, 5.1, az]], ['crossbar cube · 3D tensor of memristors (BEOL)', [-9.75, 5.0, 9.75]], ['routing between tiles', [6.5, .5, 12.5]], ['CMOS die (FEOL)', [13.2, 0, 1]]],
     update(tt, vis = 1) {
+      if (drawn !== hidden) build();
+      { const c = cell.instanceColor.array, k = .25 + .75 * vis; for (let i = 0; i < c.length; i++) c[i] = BASE[i] * k; }
       tiles.forEach(([tx, tz], t) => {
-        const hid = hidden && t === AT, sc = hid ? 0 : 1, v = inputs(tt + t * .7, t * 13, n), sum = new Array(n).fill(0), act = new Float32Array(n * n);
+        const v = inputs(tt + t * .7, t * 13, n), sum = new Array(n).fill(0);
         for (let i = 0; i < n; i++) {
-          put(wl, t * n + i, tx, 2.0, tz - 1.75 + i * TP, 4.5 * sc, .06 * sc, .08 * sc); put(bl, t * n + i, tx - 1.75 + i * TP, 2.25, tz, .08 * sc, .06 * sc, 4.5 * sc);
           const u = frac(tt * .2 + i * .045 + t * .11), p = polyAt(UP[t * n + i], u);
           put(pin, t * n + i, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pin.setColorAt(t * n + i, COL.copy(CIN).multiplyScalar(.3 + 2.4 * v[i]));
-          if (p.y > 1.9) for (let j = 0; j < n; j++) act[i * n + j] += v[i] * Math.exp(-(((p.x - (tx - 1.75 + j * TP)) / .3) ** 2));
-          for (let j = 0; j < n; j++) sum[j] += v[i] * WG[(t * n + i) * n + j];
+          const L = lay(i, t), on = p.y > LY(L) - .05;
+          for (let j = 0; j < n; j++) { sum[j] += v[i] * WG[((t * NL + L) * n + i) * n + j]; if (!on) continue;
+            const near = v[i] * Math.exp(-(((p.x - (tx - 1.75 + j * TP)) / .5) ** 2)); if (near < .03) continue;
+            for (let l = 0; l < NL; l++) { const k = ((t * NL + l) * n + i) * n + j, a = clamp(near * (l === L ? 1 : .75) * (.4 + WG[k])); COL.fromArray(BASE, k * 3).lerp(CFL, a).multiplyScalar((1 + 1.4 * a) * (.25 + .75 * vis)); cell.setColorAt(k, COL); } }
         }
         const smax = Math.max(...sum);
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-          const k = (t * n + i) * n + j, a = clamp(act[i * n + j] * WG[k] * 1.4);
-          put(cell, k, tx - 1.75 + j * TP, 2.125, tz - 1.75 + i * TP, .15 * sc, .15 * sc, .15 * sc);
-          cell.setColorAt(k, COL.copy(CB0).lerp(CB1, WG[k]).lerp(CFL, a).multiplyScalar((1 + 1.8 * a) * (.25 + .75 * vis)));
-        }
         for (let j = 0; j < n; j++) { const u = frac(tt * .2 + j * .05 + t * .13 + .3), p = polyAt(DN[t * n + j], u), s = sum[j] / smax; put(pout, t * n + j, p.x, p.y, p.z, .09 * vis, .09 * vis, .09 * vis); pout.setColorAt(t * n + j, COL.copy(COUT).multiplyScalar(.25 + 2.4 * s * s)); }
       });
       // spike packets hopping between tiles along the channels
@@ -362,7 +371,7 @@ function buildChipTop() {
         const line = k % 6, c = CH[line % 3], horiz = line < 3, u = frac(tt * .12 + k * .173), s = lerp(-13.5, 13.5, k % 2 ? u : 1 - u);
         put(pk, k, horiz ? s : c, .2, horiz ? c : s, .16 * vis, .16 * vis, .16 * vis); pk.setColorAt(k, COL.copy(CPK).multiplyScalar(1.8 * Math.sin(Math.PI * u)));
       }
-      dirty(wl, bl, cell, pin, pout, pk);
+      dirty(cell, pin, pout, pk);
     },
     init() { cm.instanceColor.needsUpdate = true; },
   };
@@ -911,9 +920,9 @@ const TR = {
   BN: { o: LB, i: LN, a: LB.tgt.toArray(), r: .021, dark: () => 0, fov: [.25, 4.3e-4] },
   NS: { o: LN, i: LS, a: SYN, r: RSYN, dark: () => 0, fov: [4.3e-4, 1.2e-6] },
   SM: { o: LS, i: LM, a: [.22, 0, 0], r: 2.7, swap: true, dark: s => seg(s, .38, .6), fov: [1.2e-6, 1.2e-8] },
-  MX: { o: LX, i: LM, a: LX.anchor, r: LX.r, dark: () => 1, fov: [2e-6, 1.2e-8] },
-  XT: { o: LT, i: LX, a: LT.anchor, r: LT.r, dark: () => 1, fov: [1.2e-4, 2e-6] },
-  TK: { o: LK, i: LT, a: LK.anchor, r: LK.r, dark: () => 1, fov: [5e-2, 1.2e-4] },
+  MX: { set() { LX.cs = 1; }, o: LX, i: LM, a: LX.anchor, r: LX.r, dark: () => 1, fov: [2e-6, 1.2e-8] },
+  XT: { set(s) { LX.cs = lerp(2.4, 1, seg(s, .3, .7)); LT.rise(1); }, o: LT, i: LX, a: LT.anchor, r: LT.r, dark: () => 1, fov: [1.2e-4, 2e-6] },
+  TK: { set(s) { LT.rise(lerp(.1, 1, seg(s, .1, .6))); }, o: LK, i: LT, a: LK.anchor, r: LK.r, dark: () => 1, fov: [5e-2, 1.2e-4] },
   KP: { o: LP, i: LK, a: LP.anchor, r: LP.r, dark: s => 1 - seg(1 - s, .45, .85), fov: [1.6, 5e-2], set(s) { LP.mode = 'end'; LP.fadeA = 0; LP.fadeB = seg(s, .04, .3); } },
 };
 // scroll script: [transition, s from, s to, weight, caption (or [a, b, split])]
@@ -931,7 +940,7 @@ const CAPS = [
   ['04', 'A synapse', 'Each spike opens Ca²⁺ channels and releases transmitters across a 20 nm gap. Na⁺ flows into the next neuron, Ca²⁺ adds receptors, and the connection grows until that neuron fires.'],
   ['05', 'Same function, different substrate', 'Each voltage pulse drives O²⁻ ions out of the oxide; the vacancies left behind line up into a filament. Conductance rises step by step, like the synapse.'],
   ['06', 'One crossbar', 'Input voltages run along the rows. Each memristor passes a current set by its weight, and every column adds them up: a multiply–accumulate, done where the weights are stored.'],
-  ['07', 'Tiles on CMOS', 'The die is tiled: each tile is a crossbar with its own DACs, ADCs and neurons, built as a 3D layer in the back-end-of-line, stacked on the CMOS below. Inputs climb through vias and currents drop back down, while spikes travel between tiles.'],
+  ['07', 'Tiles on CMOS', 'The die is tiled: crossbars stack layer on layer into a cube, a 3D tensor of memristors built in the back-end-of-line over the DACs, ADCs and neurons of each tile. Inputs climb through vias, currents drop back down, and spikes travel between tiles.'],
   ['08', 'A 2.5D package', 'Neuromorphic chiplets and memory stacks sit side by side on a silicon interposer (CoWoS-style), wired by dense fine lines. Adding chiplets scales the system out.'],
   ['09', 'A brain made of silicon', 'The second speaker thinks with a lattice of memristors, the chip at its centre.'],
   ['10', 'Two minds, talking', 'One brain made of cells, one made of memristors, in the same conversation.'],
@@ -1115,7 +1124,7 @@ addEventListener('keydown', e => { if (['ArrowDown', 'PageDown', ' '].includes(e
 const DWELL = [5, 6, 5, 9.4, 19, 5, 5, 5, 6], GLIDE = 2.6, DEMO_LEN = DWELL.reduce((a, b) => a + b, 0) + GLIDE * (DWELL.length - 1);
 function demoAt(T) { let t = T; for (let k = 0; k < STOPS.length; k++) { if (t < DWELL[k] || k === STOPS.length - 1) return { p: STOP_P[k], loop: t }; t -= DWELL[k]; if (t < GLIDE) return { p: lerp(STOP_P[k], STOP_P[k + 1], ss(t / GLIDE)), loop: null }; t -= GLIDE; } }
 const spikeLoop = t => Math.min(4, (t * .55) % 5.2), setLoop = t => { const x = t % 13; return x < 5.5 ? 4 * x / 5.5 : x < 6.5 ? 4 : x < 12 ? 4 * (1 - (x - 6.5) / 5.5) : 0; };
-const labelBox = document.getElementById('labels'), labPool = [];
+const labelBox = document.getElementById('labels'), labPool = [], capEl = document.querySelector('.cap'), legEl = document.createElement('div'); let legOn = null, lift = 0, back = 1; legEl.id = 'leg'; legEl.style.display = 'none'; capEl.prepend(legEl);
 function labelEl(i) { while (labPool.length <= i) { const d = document.createElement('div'); d.className = 'lab'; labelBox.appendChild(d); labPool.push(d); } return labPool[i]; }
 const composer = new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene, camera));
 const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 1.2, .4, .72); composer.addPass(bloom);
@@ -1149,6 +1158,10 @@ function frameAt(q, tt, loopT = null) {
   const tg = new THREE.Vector3(lerp(pv.t[0], ct[0], wt), lerp(pv.t[1], ct[1], wt), lerp(pv.t[2], ct[2], wt));
   const d = FIT * Math.exp(lerp(Math.log(pv.d), Math.log(cv.d * r), s)), az = lerp(pv.az, cv.az, s), el = lerp(pv.el, cv.el, s);
   camera.position.set(tg.x + d * Math.cos(el) * Math.sin(az), tg.y + d * Math.sin(el), tg.z + d * Math.cos(el) * Math.cos(az));
+  {  // on a phone the picture is centred in what the caption leaves free, and steps back if that is little
+    const on = W <= 640 && legOn, y0 = tk === 'SM' || tk === 'NS' || tk === 'MX' ? 176 : 84, free = on ? capEl.offsetTop - 8 - y0 : 0;
+    lift += ((on ? clamp(H / 2 - (y0 + free / 2), -H * .1, H * .25) : 0) - lift) * .12; back += ((on ? clamp(250 / Math.max(free, 120), 1, 1.7) : 1) - back) * .12;
+    camera.position.sub(tg).multiplyScalar(back).add(tg); if (Math.abs(lift) > .3) camera.setViewOffset(W, H, 0, lift, W, H); else if (camera.view) camera.clearViewOffset(); }
   camera.near = d * .01; camera.far = d * 60; camera.lookAt(tg); camera.updateProjectionMatrix();
   // paper and darkness
   const dk = T.dark(s); LP.white = 1 - dk;
@@ -1161,11 +1174,14 @@ function frameAt(q, tt, loopT = null) {
   o.update(tt, T.swap ? 1 : seg(1 - s, .5, .8)); inn.update(tt, 1);
   if (dk > .5) composer.render(); else renderer.render(scene, camera);
   // labels of the level that fills the screen
-  let li = 0;
-  const show = (Lv, al, sc, off) => { if (al <= .02) return; for (const [txt, p] of Lv.labels) { const v = new THREE.Vector3(off[0] + sc * p[0], off[1] + sc * p[1], off[2] + sc * p[2]).project(camera); const e = labelEl(li++); e.innerHTML = txt + '<i></i>'; e.style.left = ((v.x + 1) / 2 * W) + 'px'; e.style.top = ((1 - v.y) / 2 * H) + 'px'; e.style.opacity = v.z < 1 ? al : 0; } };
+  let li = 0, legL = null, legA = 0;
+  const show = (Lv, al, sc, off) => { if (al <= .02) return; for (const [txt, p] of Lv.labels) { const v = new THREE.Vector3(off[0] + sc * p[0], off[1] + sc * p[1], off[2] + sc * p[2]).project(camera); const e = labelEl(li++), num = W <= 640 && Lv.labels.length > 2; if (num && al > legA) { legA = al; legL = Lv; } e.className = num ? 'lab num' : 'lab'; e.innerHTML = num ? Lv.labels.findIndex(q => q[0] === txt) + 1 : txt + '<i></i>'; e.style.left = ((v.x + 1) / 2 * W) + 'px'; e.style.top = ((1 - v.y) / 2 * H) + 'px'; e.style.opacity = v.z < 1 ? al : 0; } };
   show(o, 1 - seg(s, .15, .4), 1, [0, 0, 0]); show(inn, seg(s, .6, .85), r, a);
   for (let k = li; k < labPool.length; k++) labPool[k].style.opacity = 0;
-  { const B = []; for (let k = 0; k < li; k++) { const e = labPool[k], ln = e.lastChild; if (+e.style.opacity < .03) continue;
+  { const N = []; for (let k = 0; k < li; k++) { const e = labPool[k]; if (!e.classList.contains('num')) continue;      // numbers: kept apart, off the scale at the right
+      let x = clamp(parseFloat(e.style.left), 12, W - 92), y = parseFloat(e.style.top), n = 0; while (n++ < 8 && N.some(b => Math.hypot(b[0] - x, b[1] - y) < 19)) y -= 7; N.push([x, y]); e.style.left = x + 'px'; e.style.top = y + 'px'; } }
+  if (legL !== legOn) { legOn = legL; if (legL) legEl.innerHTML = legL.labels.map((q, i) => `<span><b>${i + 1}</b>${q[0]}</span>`).join(''); legEl.style.display = legL ? '' : 'none'; } legEl.style.opacity = legA;
+  { const B = []; for (let k = 0; k < li; k++) { const e = labPool[k], ln = e.lastChild; if (+e.style.opacity < .03 || e.classList.contains('num')) continue;
       const w = e.offsetWidth, tb = e.offsetHeight - 18, x = parseFloat(e.style.left), y = parseFloat(e.style.top), x1 = w + 12 > W ? W / 2 : clamp(x, w / 2 + 6, W - w / 2 - 6); let up = 0, n = 0;
       while (n++ < 10 && B.some(b => Math.abs(b[0] - x1) < (b[2] + w) / 2 + 6 && Math.abs(b[1] - (y - up)) < Math.max(b[3], tb) + 3)) up += tb + 4;
       B.push([x1, y - up, w, tb]); e.style.left = x1 + 'px'; ln.style.height = (14 + up) + 'px'; ln.style.transform = `translateX(${x - x1}px)`; } }
