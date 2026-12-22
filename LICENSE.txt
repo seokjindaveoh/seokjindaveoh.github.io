@@ -1,0 +1,8 @@
+Copyright (c) 2026 Seokjin Oh. All rights reserved.
+
+The text, photographs and artwork on this site may not be copied, redistributed,
+modified or used, including as training data for machine learning models, without
+prior written permission. Being publicly viewable does not grant a license.
+
+Third-party material (for example three.js, fonts and the NeuroMorpho.Org neuron
+data, CC BY 4.0) remains under its own license; see the Credits on the Research page.

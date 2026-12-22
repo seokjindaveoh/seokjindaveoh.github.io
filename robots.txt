@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /img/photos/
 Sitemap: https://seokjindaveoh.github.io/sitemap.xml
