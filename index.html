@@ -709,7 +709,6 @@ function specs() {
     ['GPU','3 × RTX A4000 + 4 × RTX 3090'],['Storage','48 TB total (SSD + HDD)'],
     ['DGX Spark','128 GB unified memory'],['FPGA','Digilent Zybo Z7']
   ]) {const pair = el('div'); pair.append(el('dt','',k),el('dd','',v));grid.append(pair);}
-  const cost=el('div','hardware-cost');cost.append(el('dt','','Estimated total cost'),el('dd','','Approx. KRW 30 million'));grid.append(cost);
   panel.append(grid,el('p','','Model training, local fine-tuning, evaluation and circuit optimization'));
   return panel;
 }
