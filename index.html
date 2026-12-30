@@ -708,7 +708,7 @@ function specs() {
     ['CPU','3 × Intel Xeon'],['RAM','256 GB DDR4 + 256 GB DDR5'],
     ['GPU','3 × RTX A4000 + 4 × RTX 3090'],['Storage','48 TB total (SSD + HDD)'],
     ['DGX Spark','128 GB unified memory'],['FPGA','Digilent Zybo Z7'],
-    ['Estimated replacement cost (high end)','Approx. US$36,000']
+    ['Estimated replacement cost','US$36,000']
   ]) {const pair = el('div'); pair.append(el('dt','',k),el('dd','',v));grid.append(pair);}
   panel.append(grid,el('p','','Model training, local fine-tuning, evaluation and circuit optimization'));
   return panel;
